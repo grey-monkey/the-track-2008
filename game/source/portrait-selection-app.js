@@ -11,6 +11,7 @@ import {DarkLaps,nightLevel,FULL_NIGHT} from './outro182/dark-laps.mjs';
 import {CanopyRoute} from './canopy179/route.mjs';
 import {installCanopyArt} from './canopy179/art.js';
 import {EveningScores} from './evening-scores174.mjs';
+import {BestScores,bestLine} from './best-scores184.mjs';
 import {installSettings} from './settings173.js';
 import {carrySecondHandHits} from './second-hand-rules167.mjs';
 import {installSecondHandSky} from './second-hand-sky165.js';
@@ -66,7 +67,7 @@ window.addEventListener('error',e=>fail(e.error));window.addEventListener('unhan
 try{const saved=JSON.parse(localStorage.getItem('track-03-selection')||'null');if(saved&&(RIDERS[saved.rider]||saved.rider==='SPRAD')&&BOARDS[saved.board])selection={...selection,...saved,rope:clamp(Number(saved.rope)||0,0,1),pace:Number.isFinite(Number(saved.pace))?clamp(Number(saved.pace),.6,1.82):1};}catch{}
 selection.seed=crypto.getRandomValues(new Uint32Array(1))[0];
 selection.start=-10;selection.stance=selection.stance==='REGULAR'?'REGULAR':'GOOFY';
-const evening=new EveningClock(),eveningScores=new EveningScores();
+const evening=new EveningClock(),eveningScores=new EveningScores(),bestScores=new BestScores();
 // Returning through the browser history starts a fresh evening, like reopening the game.
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
 const sound=new MemorySound(),profiler=createPerformanceRecorder(),motion=new MotionFrame();
@@ -83,8 +84,11 @@ const canopyRoute=new CanopyRoute(null,{
 
 function unlockAmbience(){if(!sound.enabled)return;if(ready)sound.start(active&&!paused);else sound.titleStart();}
 document.addEventListener('pointerdown',unlockAmbience,{passive:true});document.addEventListener('keydown',unlockAmbience);
+// Build 184 first-ride tips, nothing more: "let go" a few seconds into a tow
+// until the player has let go of the rope once, then "push" once right after.
+const TIPS_KEY='track-tips-v1',coarsePointer=matchMedia('(pointer: coarse)').matches;let tips={};try{tips=JSON.parse(localStorage.getItem(TIPS_KEY)??'{}');}catch{}if(!tips||typeof tips!=='object')tips={};
 function hint(text,seconds=5){$('hint').textContent=text;hintUntil=performance.now()+seconds*1000;}
-const gesture=new Gestures({isHolding:()=>sim?.rider.holding??true,trick:kind=>{if(active&&!paused&&!canopyRoute.busy&&launchRemaining<=0)sim.performTrick(kind);},release:()=>{if(active&&!paused&&!canopyRoute.busy&&launchRemaining<=0&&sim.release())hint('',0);},ollie:()=>{if(active&&!paused&&!canopyRoute.busy&&launchRemaining<=0)sim.ollie();}});
+const gesture=new Gestures({isHolding:()=>sim?.rider.holding??true,trick:kind=>{if(active&&!paused&&!canopyRoute.busy&&launchRemaining<=0)sim.performTrick(kind);},release:()=>{if(active&&!paused&&!canopyRoute.busy&&launchRemaining<=0&&sim.release()){if(tips.released)hint('',0);else{tips.released=true;try{localStorage.setItem(TIPS_KEY,JSON.stringify(tips));}catch{}hint(coarsePointer?'Tap to push':'Press W to push',4);}}},ollie:()=>{if(active&&!paused&&!canopyRoute.busy&&launchRemaining<=0)sim.ollie();}});
 const riderChoices=[...Object.keys(RIDERS),'SPRAD'],boardChoices=Object.keys(BOARDS);let riderTicket=0;
 for(const [kind,choices]of [['rider',riderChoices],['board',boardChoices]]){const slider=$(kind+'Slider');slider.max=choices.length-1;$(kind+'Stops').innerHTML=choices.map((_,i)=>'<i style="left:'+100*i/(choices.length-1)+'%"></i>').join('');slider.oninput=()=>{if(active)return;const choice=choices[Number(slider.value)];if(!choice||selection[kind]===choice)return;
  // A rider whose motion has not arrived yet: hold the loading card until it has.
@@ -147,7 +151,7 @@ $('pace').oninput=e=>{selection.pace=Number(e.target.value)/100;updateSelection(
 // The rider and board always come from the selection, which is what the view
 // shows (Build 183): a rider passed here alone made the ride Black while the
 // screen still showed Dog's body. Choose them first; start() only takes extras.
-function start(options={}){if(!view||!ready||selection.rider==='SPRAD')return;const {rider,board,...extra}=options;if((rider&&rider!==selection.rider)||(board&&board!==selection.board))console.warn('start(): rider and board come from the selection; choose them before starting');launchRemaining=active?0:1.05;selection.seed++;view.skating=null;view.riderFall=null;sim=canopyRoute.attach(view.hazards.attach(eveningScores.bind(new Ride({...selection,...extra}))));view.setSelection(selection);view.consoleWorldLook?.refresh();view.camPos=null;view.camHeading=sim.car.heading;active=true;paused=false;finishedShown=false;accumulator=0;lastLap=0;gesture.reset();root.classList.add('playing');$('toolbar').hidden=false;$('panel').hidden=true;$('instructions').hidden=true;$('lapMessage').textContent='';$('scene').focus();sound.start(true);$('hint').textContent='';}
+function start(options={}){if(!view||!ready||selection.rider==='SPRAD')return;const {rider,board,...extra}=options;if((rider&&rider!==selection.rider)||(board&&board!==selection.board))console.warn('start(): rider and board come from the selection; choose them before starting');launchRemaining=active?0:1.05;selection.seed++;view.skating=null;view.riderFall=null;sim=canopyRoute.attach(view.hazards.attach(eveningScores.bind(new Ride({...selection,...extra}))));view.setSelection(selection);view.consoleWorldLook?.refresh();view.camPos=null;view.camHeading=sim.car.heading;active=true;paused=false;finishedShown=false;accumulator=0;lastLap=0;gesture.reset();root.classList.add('playing');$('toolbar').hidden=false;$('panel').hidden=true;$('instructions').hidden=true;$('lapMessage').textContent='';$('scene').focus();sound.start(true);$('hint').textContent='';if(!tips.released){const ride=sim;setTimeout(()=>{if(sim===ride&&active&&!paused&&ride.phase==='riding'&&ride.rider.holding)hint(coarsePointer?'Swipe up to let go':'Press E to let go',4);},3000);}}
 $('start').onclick=()=>start();
 const scoreDisplay=createScoreHud(root),scoreHud=scoreDisplay.scoreHud;
 // Build 182 outro reel (outro182/). Riding out through the gates in free ride
@@ -158,7 +162,7 @@ const outro=createOutro(document.body),darkLaps=new DarkLaps();let nightEnded=fa
 function rollOutro(then){paused=true;keys.clear();touch.clear();gesture.reset();$('hint').textContent='';outro.play().then(then);}
 function showCanopyPanel(){canopyEnding=true;showPanel('pause');$('pauseHow').hidden=true;$('restart').hidden=true;$('panel').classList.add('quiet');$('panelTitle').textContent='Run complete';$('resume').textContent='Head to the Canopy';}
 function updateTrickHud(){scoreDisplay.update(sim,active,selection);$('minimalPause').hidden=!active||paused||!root.classList.contains('hud-off')||['ended','regroup'].includes(sim.phase);}
-function showPanel(kind){$('pauseHow').hidden=kind!=='pause';$('panel').hidden=false;$('panel').classList.toggle('quiet',kind!=='pause');const cfg=kind==='pause'?['','Paused','','Resume']:sim.gateExit?['','Run complete','','Another run']:['','Wipeout','','Continue run'];$('panelKicker').textContent=cfg[0];$('panelTitle').textContent=cfg[1];$('panelBody').textContent=cfg[2];$('resume').textContent=cfg[3];$('restart').textContent='Back to the car';$('hint').textContent='';}
+function showPanel(kind){$('pauseHow').hidden=kind!=='pause';$('panel').hidden=false;$('panel').classList.toggle('quiet',kind!=='pause');const cfg=kind==='pause'?['','Paused','','Resume']:sim.gateExit?['','Run complete','','Another run']:['','Wipeout','','Continue run'];$('panelKicker').textContent=cfg[0];$('panelTitle').textContent=cfg[1];$('panelBody').textContent=cfg[2];const best=bestScores.note(sim.options.rider,sim.score);$('panelBest').textContent=kind==='pause'?'':bestLine(best);$('resume').textContent=cfg[3];$('restart').textContent='Back to the car';$('hint').textContent='';}
 function pauseRide(){if(!active||paused||sim.phase==='ended')return;paused=true;keys.clear();touch.clear();gesture.reset();showPanel('pause');}
  scoreHud.onclick=()=>{if(paused)$('resume').click();else pauseRide();};scoreHud.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();scoreHud.click();}};
 $('resume').onclick=()=>{if(canopyEnding){canopyEnding=false;$('panel').hidden=true;$('restart').hidden=false;rollOutro(()=>$('restart').click());return;}if(paused){paused=false;last=0;accumulator=0;$('panel').hidden=true;return;}if(sim.phase==='ended'){const previous=sim,s=sim.restartS??sim.car.s,time=sim.time;start({start:s});sim.time=time;carrySecondHandHits(previous,sim);if(previous.area==='canopy')canopyRoute.place(sim,'canopy',0);lastLap=sim.laps=Math.floor(s/LENGTH);}else if(sim.phase==='regroup'){const previous=sim,s=sim.car.s,time=sim.time;start({start:s});sim.time=time;carrySecondHandHits(previous,sim);if(previous.area==='canopy')canopyRoute.place(sim,'canopy',0);lastLap=sim.laps=Math.floor(s/LENGTH);}};

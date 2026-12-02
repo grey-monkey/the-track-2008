@@ -1,0 +1,6 @@
+/* Build 184. The hint line was hidden for the whole ride; it now carries the two
+   first-ride tips while riding, and still disappears with the HUD-off setting. */
+#game.playing:not(.hud-off) #hint{display:block!important}
+/* Each rider's best, under Wipeout / Run complete. */
+#panelBest{margin:4px 0 2px;font-family:TrackSans,Arial,sans-serif;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#cbb98f}
+#panelBest:empty{display:none}

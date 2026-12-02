@@ -55,3 +55,6 @@ build183/** -text
 
 # Assets shared by every build (one copy each), byte-identical.
 shared/** -text
+
+# Keep tested Build184 assets byte-identical.
+build184/** -text

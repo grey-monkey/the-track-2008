@@ -1,0 +1,59 @@
+THE TRACK 2008 - BUILD 184
+A closer camera on phones, two first-ride tips, each rider's best score, and
+a clearer spoiler prompt
+
+Built from the Build 179 source (game/), as Builds 182 and 183 were. No change
+to controls, rider physics, boards, scoring rules or scenery. The 120 s replay
+of two scripted rides still matches its recorded baseline move for move.
+
+CAMERA (phones held upright only; landscape is unchanged)
+- The chase camera starts 4.9 m behind the rider and 2.45 m up instead of
+  5.7 m and 2.65 m.
+- It keeps up better at speed. The camera eases toward its spot, which left it
+  trailing by about a fifth of a second of travel: at towing speed it sat
+  8.4 m back instead of 5.7 m, and the rider shrank as the ride got faster.
+  Half of that trail is now made up along the direction of travel only;
+  sideways movement is still smoothed, so carving does not sway the view.
+- Measured at phone size (412x892) on the same rides, old against new:
+  on straights at towing speed the rider is 22% of the screen height instead
+  of 17% and sits lower, with less empty road below; the horizon and sky
+  stay where they were. Through the cul-de-sac U-turn the rope is always in
+  view and the middle of the turnaround is visible as often as before; the
+  car is in frame 71% of the turn instead of 77%. Nothing clips on a wipeout.
+
+FIRST-RIDE TIPS
+- A few seconds into a tow, one line at the bottom says "Swipe up to let go"
+  ("Press E to let go" with a keyboard). It shows on each ride until the
+  player has let go of the rope once, then never again.
+- Right after that first let-go, one line says "Tap to push" ("Press W to
+  push") once.
+- That is all. The How to ride page and its spoiler prompt are unchanged.
+  The line uses the existing hint spot, which was hidden for the whole ride
+  before; it still disappears with HUD off.
+
+BEST SCORES
+- Wipeout and Run complete show the rider's best evening total under the
+  title: "Best 3,450", or "New best" once tonight's total passes the best
+  that stood when the game was opened. Each rider has their own best.
+- Only the best is kept on the device (local storage). Evening totals still
+  start at zero each time the game is opened, as before.
+
+SPOILER PROMPT
+- "How to basically ruins gameplay." now reads "Reading this basically ruins
+  the game."
+
+SITE
+- build184/ uses the shared assets like build183/ (one new shared file, the
+  updated stylesheet); the eight textures named inside the 3D models sit
+  beside the page as in Build 183.
+
+Validation: 101 automated checks (98 from Build 183 plus 3 for best scores:
+first evening, a later evening, and unreadable or blocked storage). In the
+browser at phone size: the let-go tip appears on the first tow, the push tip
+after letting go, both hide with HUD off, Wipeout shows "New best" and after
+a reload "Best 450" with no tip; the keyboard wording checked at desktop
+size. Camera compared old against new on the same rides (above). Build 184,
+Build 183 and the home page loaded locally with no missing file.
+
+Play: https://grey-monkey.github.io/the-track-2008/build184/playtest184.html?v=184
+Local: cd game && npm install && npm run build && npm start
