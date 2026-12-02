@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Ride} from '../source/physics.js';
 import {riderGravity,flightTimeRemaining,SECRET_SPLIFF_SECONDS} from '../source/secret-spliff149.mjs';
-import {placeSmokeRings,collectSmokeRings,secretHit,spliffActive,SECRET_HITS,HIT_LIFT,RING_LAYOUT,RING_SECONDS,RING_POINTS,BACKFLIP_POINTS,TRIP_MAX_MULTIPLIER} from '../source/secret-trip184.mjs';
+import {flyRoute,spliffLaunch,RING_ROUTES,collectSmokeRings,secretHit,spliffActive,SECRET_HITS,HIT_LIFT,RING_SECONDS,RING_POINTS,BACKFLIP_POINTS,TRIP_MAX_MULTIPLIER} from '../source/secret-trip184.mjs';
 
 // A flat, fully paved world with the spliff at the origin and no smoke rings.
 function ride(rider='DOG',board='LONGBOARD',rings=[]){
@@ -65,13 +65,53 @@ test('another hit: one lift per tap in mid-air, three per spliff', () => {
  const tap=ride();tap.step();stepUntil(tap,x=>x.rider.height>1);tap.step({});const before=tap.rider.up;tap.step({push:true});assert(tap.rider.up>before+2.5);
 });
 
-test('smoke rings sit along the path both ways from the spliff', () => {
- const rows=[];for(let i=0;i<=300;i++)rows.push({s:i,x:i,z:0});
- const rings=placeSmokeRings(rows,150,(x,z)=>1+x*.01);
- assert.equal(rings.length,RING_LAYOUT.length*2);
- const [distance,lift]=RING_LAYOUT[0];assert.equal(rings[0].x,150+distance);assert(Math.abs(rings[0].y-(1+(150+distance)*.01+lift))<1e-9);
- assert.equal(rings[RING_LAYOUT.length].x,150-distance);assert.equal(rings[0].dx,1);assert.equal(rings[RING_LAYOUT.length].dx,-1);
- const short=placeSmokeRings(rows.slice(0,170),150,()=>0);assert(short.length<rings.length,'no rings past the end of the path');
+// A straight footpath along x with the spliff at station 200.
+const PATH=[];for(let i=0;i<=400;i++)PATH.push({s:i,x:i,z:0});
+const launchAt=(route,entry)=>{const l=spliffLaunch(entry);return {x:200,z:0,y:0,vx:route.side*l.speed,vz:0,up:l.up};};
+
+test('both smoke-ring routes are flown flights that come home to the path', () => {
+ for(const route of RING_ROUTES)for(const entry of [3,6,10]){
+  const {rings,landed,top}=flyRoute(PATH,200,()=>0,route,launchAt(route,entry)),label=route.name+' at '+entry;
+  assert(landed,label+' lands');assert(Math.abs(landed.z)<1,label+' lands on the path');
+  assert(rings.length>=10,label+' has a run of rings');
+  for(const r of rings){assert(Math.abs(Math.hypot(r.dx,r.dy,r.dz)-1)<1e-9);assert(Math.sign(r.x-200)===route.side,label+' heads its own way');assert(r.y>1);assert(r.time<landed.t-.5,'clear of the touchdown');}
+  assert.equal(rings.filter(r=>r.hit).length,route.hits.length,label+': one glowing ring per hit');
+  const ys=rings.map(r=>r.y),zs=rings.map(r=>r.z);assert(Math.max(...ys)-Math.min(...ys)>3,label+' climbs and falls');
+  if(route.name==='slalom'){assert(Math.max(...zs)>.8&&Math.min(...zs)<-.8,label+' weaves both sides of the path');}
+  else{assert(Math.max(...zs.map(Math.abs))>5,label+' sweeps out over the field');assert(top>9,label+' goes high');}
+ }
+});
+
+// A rider on the straight path with the renderer's plan on the hazards.
+function approach(entry,side=1){
+ const s=new Ride({rider:'DOG',board:'LONGBOARD',start:500});s.release();
+ s.hazards={skateHeight:()=>0,rideable:()=>true,tick(){},riding(){},crashed(){},secretSpliff:{x:200,y:0,z:0},secretRings:[],secretRingPlan:{rows:PATH,station:200,groundAt:()=>0}};
+ Object.assign(s.rider,{x:200-side*.5,z:0,vx:side*entry,vz:0,heading:side>0?0:Math.PI});return s;
+}
+test('the rings are laid again at each pickup for that rider and launch', () => {
+ const slow=approach(4);slow.step();const fast=approach(9);fast.step();
+ const first=s=>s.hazards.secretRings.find(r=>r.route==='slalom');
+ assert(first(slow)&&first(fast));assert(fast.hazards.secretRings!==slow.hazards.secretRings);
+ assert(first(fast).x-200>first(slow).x-200+3,'a faster launch spreads the rings out');
+ const back=approach(6,-1);back.step();assert(back.hazards.secretRings.find(r=>r.route==='big air').x<200);
+});
+
+test('a rider can catch the rings: steer at the next one, tap after a glowing one', () => {
+ const turn=v=>Math.atan2(Math.sin(v),Math.cos(v));
+ for(const [route,side] of [['slalom',1],['big air',-1]])for(const entry of [4,8]){
+  const s=approach(entry,side);let mine=null;const tapped=new Set();
+  for(let n=0;n<120*45;n++){
+   const r=s.rider,taken=s.secretRingsTaken??{},speed=Math.hypot(r.vx,r.vz)||1,input={};
+   mine??=s.hazards.secretRings.length?s.hazards.secretRings.filter(g=>g.route===route):null;
+   const next=mine?.find(g=>taken[g.id]==null&&((g.x-r.x)*r.vx+(g.z-r.z)*r.vz)/speed>.3);
+   if(next&&r.height>.05)input.steer=Math.max(-.7,Math.min(.7,2*turn(Math.atan2(next.z-r.z,next.x-r.x)-Math.atan2(r.vz,r.vx))));
+   const ember=mine?.find(g=>g.hit&&taken[g.id]!=null&&!tapped.has(g.id));if(ember){tapped.add(ember.id);input.push=true;}
+   s.step(input);if(n>200&&r.height===0&&r.up<=0)break;
+  }
+  const caught=mine.filter(g=>s.secretRingsTaken[g.id]!=null).length;
+  assert(caught>=mine.length-3,route+' at '+entry+': caught '+caught+' of '+mine.length);
+  assert.notEqual(s.phase,'crashed');
+ }
 });
 
 test('flying through a ring adds three seconds of low gravity and 100 to the Trip', () => {

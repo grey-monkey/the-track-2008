@@ -5,6 +5,7 @@ import {AlbumLibrary} from './albums172.js';
 import {SAMPLES} from './sample-bank.js';
 import {soundState,carLevel,clamp,brakeLevel} from './audio-model.js';
 import {roadDistance} from './world.js';
+import {SecretSounds} from './secret-sound184.js';
 // Recorded-only soundscape. Sources and editorial operations: CREDITS.md / edits.json.
 export class MemorySound{
  constructor(){this.enabled=true;this.ctx=null;this.previous=null;this.buffers={};this.loops={};this.voices=new Set();this.errors=[];this.serial=0;this.counter=0;this.nextCicada=24;this.nextChatter=0;this.on=false;this.events=[];this.bodyLanded=false;this.bodyAt=-Infinity;}
@@ -143,6 +144,7 @@ export class MemorySound{
   // and varied in level and pitch so it never runs together into a buzz.
   if(state.ground&&state.speed>2&&(state.slide>.25||r.dirt||r.wobble>.5)&&t>this.nextChatter){const n=this.counter++;this.shot('chatter',(.010+state.slide*.013)*state.board.chatter*(.8+((n*53)%9)/20),.86+clamp(state.speed/15)*.18+((n*29)%7)/100);this.nextChatter=t+.34+((n*37)%41)/100;}
   this.insects(t,view);
+  (this.secretSounds??=new SecretSounds(this)).update(sim);
   this.scene.update(sim,state,view);
   this.previous={time:sim.time,airborne:r.height>.04,phase:sim.phase,trickStart:r.trickStart,grinding,grindStarted:r.grind?.started};
   // Smooth continuous parameters at 30 Hz; no geometry scans or physics writes.

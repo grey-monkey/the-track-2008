@@ -58,11 +58,27 @@ excluded (Second-Hand Smoke is untouched). What happens next is new.
 - Take another hit. A tap in mid-air (W on a keyboard) gives one more lift,
   three per spliff, shown as three ember dots under the gravity line. The
   rider blows out a puff of smoke. A tap on the ground is still a push.
-- Smoke rings. Sixteen rings float above the footpath, eight each way from
-  the spliff, only while the effect lasts. The first five on each side follow
-  the pickup launch (it takes air steering to stay with the path's curve);
-  the last three sit low enough for a 15% ollie or an ollie and a hit. Each
-  ring adds 3 s to the 15% hold and the clock, and 100 points to the Trip.
+- Smoke rings. Two routes of rings, one each way along the footpath from the
+  spliff, only while the effect lasts. Forward is a slalom: about twelve
+  rings weaving from one side of the path to the other, up to about 8 m. The
+  other way is big air: about thirteen rings sweeping 8 m out over the field
+  and up to about 11 m, then a long glide home. A ghost rider flew each route
+  with the real launch, gravity, air drag and keyboard steering, so every
+  ring is on a flight that can be flown and each route ends with a landing
+  back on the path. The rings are laid again at each pickup for that rider's
+  own launch, so a slow roll and a flat-out bomb both get a route that fits
+  (a faster launch flies higher and farther). A ring that glows orange
+  inside marks a hit: fly through it, then tap. Each ring adds 3 s to the
+  15% hold and the clock, and 100 points to the Trip.
+- The rings look like smoke: soft, uneven tubes that roll, fray at the edges
+  and swell a little as they hang there, lit by the evening sky. A caught
+  ring bursts outward and fades.
+- Sounds. Flying through a ring makes a smoky whoosh (the evening wind
+  recording swept through a filter) and a soft chime that climbs a
+  five-note scale with each ring caught on the Trip. A hit makes an ember
+  crackle, a short draw, then a long exhale over a low swell of lift. The
+  chime, crackle and breath are made in the browser from tones and noise;
+  they are the first sounds in the game that are not recordings.
 - One Trip score. The backflip (250), every trick and every ring go into one
   running combo, shown as "Trip". It does not pay out on landing as combos
   usually do; it pays once gravity is back to normal and the rider is on
@@ -74,21 +90,29 @@ SITE
   updated stylesheet); the eight textures named inside the 3D models sit
   beside the page as in Build 183.
 
-Validation: 108 automated checks (98 from Build 183, 3 for best scores: first
-evening, a later evening, and unreadable or blocked storage; 7 for Secret
+Validation: 110 automated checks (98 from Build 183, 3 for best scores: first
+evening, a later evening, and unreadable or blocked storage; 9 for Secret
 Spliff: tricks for every rider only while it lasts, chained flips, the Trip
 holding and paying out, a wipeout losing it, the x10 cap, the three hits,
-ring placement, and a ring adding 3 s and 100 points; the existing Secret
-Spliff checks now follow the 35 s curve). In the
+both ring routes landing back on the path at 3, 6 and 10 m/s, the rings
+laid again for each rider's launch, a steered rider catching all but a few
+rings of each route at two speeds by tapping after the glowing rings, and a
+ring adding 3 s and 100 points; the existing Secret Spliff checks now follow
+the 35 s curve). In the
 browser at phone size: the let-go tip appears on the first tow, the push tip
 after letting go, both hide with HUD off, Wipeout shows "New best" and after
 a reload "Best 450" with no tip; the keyboard wording checked at desktop
 size. Camera compared old against new on the same rides (above). Secret Spliff
 played at phone size as Dog and Sally on longboards: two rings on the launch,
 one hit, an ollie and a kickflip in 15% gravity, and the Trip (650 x 3) paid
-1,950 when gravity returned 41 s after the pickup (35 s plus two rings); on
-desktop the ring trail follows the path. Build 184, Build 183 and the home
-page loaded locally with no missing file.
+1,950 when gravity returned 41 s after the pickup (35 s plus two rings).
+Both ring routes flown at phone size as Dog on a longboard, steering with
+A/D and tapping W after each glowing ring: the slalom from a 6.8 m/s launch
+caught 10 of 12 rings; big air from a 9 m/s launch caught 12 of 14, climbed
+to about 13 m and landed on the path with the Trip held. The ring and hit
+sounds, rendered offline through the game's mix, peak at 0.13 and 0.09,
+against about 0.10 for the brake and wood-ramp recordings; nothing clips.
+Build 184, Build 183 and the home page loaded locally with no missing file.
 
 Play: https://grey-monkey.github.io/the-track-2008/build184/playtest184.html?v=184
 Local: cd game && npm install && npm run build && npm start
