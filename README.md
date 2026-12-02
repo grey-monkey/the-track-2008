@@ -9,6 +9,7 @@ best score for each rider.
 
 [Release notes](RELEASE-185.txt) | [Build 184 notes](RELEASE-184.txt)
 
-Editable source: game/ (npm install, npm run build, npm start).
+Editable source: game/ (npm install, npm run build, npm start). Picking it
+up? Start with game/START-HERE-GAME-DESIGN.md (it contains spoilers).
 
 Earlier builds remain available.

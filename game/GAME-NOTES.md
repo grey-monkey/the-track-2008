@@ -1,59 +1,113 @@
-> Current Build141 rules supersede this original handoff: Boss bails on road hazards, curbs, non-asphalt surfaces, ramps and trick obstacles. Dog develops high-speed straight-line wobble on every board; carving recovers it. See README.md and BUILD141-NOTES.txt for the active skill matrix and controls.
+# Game intention and current direction (Build 185)
 
-# Game intention and current direction
+The short version of START-HERE-GAME-DESIGN.md, which has the details, the secrets (section 13) and how to build and publish (section 14). Updated December 2, 2026.
 
 ## The feeling
 
-A personal memory of friends skating behind a Mercedes in an unfinished Charlotte, North Carolina neighborhood in 2008. Dreamy, melodic, intimate and a little dangerous. The pleasure is carving, the pull of the rope, pavement passing underneath, and being there with the crew. Preserve the quiet screen and the sense of a specific evening rather than adding conventional HUD clutter.
+A personal memory of friends skating behind a Mercedes in an unfinished Charlotte, North Carolina neighborhood in 2008. Dreamy, melodic, intimate and a little dangerous. The pleasure is carving, the pull of the rope, pavement passing underneath, and being there with the crew. Keep the quiet screen and the sense of one specific evening. The interface is white text straight over the game, with no panels.
 
 ## Play
 
-Choose rider, board, regular/goofy stance, rope length and driving speed. Ride behind the car, carve and negotiate pavement details, ramps and hazards. Drag sideways to carve; hold still to crouch and release to attempt an ollie where the board permits; swipe upward to release the rope. Board types are longboard, hand-me-down, cruiser and street, with different handling and trick capabilities.
+The menu sets Rider, Board, Rope and Speed. Settings (the question mark) holds album, sound, HUD, stance, Riders cards, How to ride (behind a spoiler gate) and Credits.
 
-Releasing the rope enters free ride: retain momentum, steer independently, use paved paths and downhill slopes, and let the camera follow travel direction while the car continues its route. The low-speed ending threshold was requested at 0.5 mph for 0.5 seconds. Asphalt, curb surfaces and the walking path should be rideable; entering dirt causes a wipeout. Preserve existing controls unless a deliberate change is agreed.
+On the tow:
+- Drag sideways (A/D) to carve.
+- Hold still, then lift (Space), to crouch and ollie where allowed.
+- Flick up (E) to let go of the rope.
 
-High speed belongs on straights; the car slows for turns, with a stronger turning allowance in the cul-de-sac. The latest route cuts inward, loops around the center barrier and exits diagonally. Build133 includes the revised line, but final user acceptance of that revision has not been recorded.
+Free ride:
+- Keeps momentum. The camera follows travel while the car drives on.
+- Tap (W) to push and drag down (S) to brake.
+- The walking path and the downhill are there to be found.
+- Entering dirt causes a wipeout; asphalt, curbs and the path are rideable.
+- Riding out through the entrance gates ends the evening with the outro reel.
+
+Endings:
+- A wipeout offers Continue run or Back to the car.
+- Run complete offers Another run or Back to the car.
+
+Who can do what (source/trick-rules.js is the authority):
+- Tricks only on the Element Street Deck or Lords of Dogtown cruiser.
+- Sally: ollie, 50-50, boardslide (the only grinder).
+- Black: ollie, kickflip.
+- Dog and Boss: no tricks.
+- Manuals and shove-its are off in normal riding.
+- Pintail: Sally, Black and Dog can hold an arcade powerslide above about 14 mph. It scores 20 points a second and banks on a clean recovery.
+- Grind spots: the curb crown at the ramp corner and the lumber ledge on the first long straight.
+
+Rider handling:
+- Boss wipes out on the first wheel contact with a curb, the ramp, a manhole cover, the divot, a patch or dirt, and steers the stiffest.
+- Dog, and more slowly Boss, build a speed wobble riding straight above about 14 mph; carving settles it.
+
+Scores:
+- Tricks join a combo that banks half a second after a clean landing; a wipeout loses it.
+- Each rider keeps an evening total while the page is open.
+- Each rider's best is saved on the device.
+
+First-ride tips say "Swipe up to let go", then "Tap to push", once each.
+
+The car drives ten varied lines (shuffled, one braking circle in the cul-de-sac). When Dog rides, Sally drives and pushes the pace harder each lap. That is intended: Sally "is supposed to be stupid fast".
 
 ## The people
 
-These are the owner's named friends/characters; do not invent new biographies or replace their identities.
+These are the owner's friends, by their high-school nicknames. Do not invent biographies or replace their identities.
 
 | Character | Role and defining details |
 |---|---|
-| Dog | Playable. 5 ft 3 in. Dark charcoal shirt with the supplied blue C logo and its inner white outline, centered below the collar. |
-| Sally | Playable. 5 ft 4 in. Hoodie silhouette; preserve the established portrait and clothing. |
-| Black | Playable. About 5 ft 9–10 in. Established 311 shirt graphic and portrait. |
-| Boss | Playable. Preserve the existing portrait, clothing and intermediate height defined in rider-proportions.js. |
-| Sprad | Car passenger; not currently enabled as a playable rider. Fixed front passenger in the current seating logic. |
+| Dog | Playable. 5 ft 3 in. Dark charcoal shirt with the supplied blue C logo and its inner white outline, centered below the collar. Drives when someone else rides. |
+| Sally | Playable. 5 ft 4 in. Hoodie silhouette; keep the established portrait and clothing. Drives when Dog rides. |
+| Black | Playable. About 5 ft 9–10 in. Medium navy shirt with a yellow 311 print. |
+| Boss | Playable. Keep the existing portrait, clothing and intermediate height defined in rider-proportions.js. |
+| Sprad | Front passenger, not playable. |
 
-All five belong in the scene: one rider outside and four occupants in the car. Dog normally drives unless Dog is riding, in which case Sally drives. Sprad is front passenger; the other two fill the rear seats. Seated heights should reflect standing proportions, and backs should align with seatbacks. Preserve the approved character likenesses and proportion differences.
+All five are in the scene: one rider outside and four in the car, Sprad in front. Seated heights reflect standing proportions, and backs meet the seatbacks.
+
+Settings › Riders shows a card for each, with a pixel-retro portrait from the 2008 yearbook photo. The yearbook scans show full names and never go in the repository (authoring/players182/ is ignored by git).
 
 ## Look
 
-An illustrated, deliberately painted world: dirty peach clay, lavender/indigo shadows, muted olive woodland, and a rich sunset sky. Stronger ground definition close to the road; broad calm value areas farther away. Marks should suggest real grading, drainage and compacted clay, not evenly distributed dirt noise. Long, soft-edged sunset cast shadows are part of the atmosphere and should attach convincingly to their objects.
+An illustrated, deliberately painted world. Red-orange and peach clay, dirt and gravel by the roads, muted sage grass on the path's hill (laid out from the owner's October 18 drawing), lavender/indigo shadows, Piedmont woodland and a rich evening sky. Ground detail is stronger near the road and calmer far away. Long, soft-edged sunset shadows attach convincingly to their objects.
 
-The perimeter treeline stays. Standalone young trees, shrubs, bushes and grass were removed because they harmed phone performance. Do not restore them casually. Keep roadside objects purposeful: houses with grounded foundations, lamps, utility boxes, hydrants, road hazards and ramp supports. No random scenery blocks or prop clutter. Curbs use rounded plan-view turns and raised, rideable profiles without overlap or distance popping.
+Keep roadside objects purposeful:
+- the three entrance houses;
+- lamps, utility boxes, hydrants and road hazards;
+- the plywood ramp and its construction corner;
+- the lumber ledge;
+- the residential work areas;
+- the cul-de-sac's raised concrete island.
 
-The Mercedes is a dark W124 sedan, with a North Carolina First in Flight plate, 5330-LRD. The rope is a thin warm off-white braid. Both should belong to the painted world rather than appear emissive or artificially crisp.
+Vegetation is limited by phone performance: 64 foreground trees in three draws, plus the woodland backdrop.
+
+The Mercedes is a dark W124 sedan with a North Carolina First in Flight plate, 5330-LRD. The rope is a thin warm off-white braid. Both should belong to the painted world rather than look lit-up or artificially crisp.
 
 ## Sound
 
-Music is The Lo and Beholds' album Lo and Behold!, starting with Four Mile Scar. It is car audio, not a global soundtrack: strongest through the side windows, occluded behind the trunk, and fading with distance. Music and ambient sound are intended to continue across selection, riding and the end screen, subject to browser gesture/audio-unlock restrictions. The selection screen includes the idling car and outdoor ambience.
+The car plays four albums: The Lo and Beholds' Lo and Behold! (from Four Mile Scar), Dude Ranch, Nevermind and In Rainbows, plus a hidden fifth. It is car audio, not a soundtrack heard everywhere: strongest through the side windows, muffled behind the trunk, fading with distance. Tracks stream one at a time and continue through menus, pause, wipeouts and new runs; the album choice is remembered. Only the intro and outro play the music centred.
 
-Recorded engine, exhaust, tires, skateboard wheels, carving, impacts, scrapes and falls create the physical scene. Pavement hum should dominate irritating wheel click-clack. Ramp/gutter/car impacts should be audible and meaningful. Sparse quiet cicadas, wind through trees and occasional distant life support the mood. No ambient chime soundtrack. Prefer real recordings over generated sound effects.
+Recordings make the physical scene: engine, exhaust, tires, wheels (a CC0 board-on-road loop), powerslide scrub, impacts, scrapes and falls. Pavement hum should dominate over tapping. Sparse cicadas, wind in the trees and distant life support the mood. There is no ambient chime bed. The only sounds made in the browser belong to the secrets, at the owner's request.
 
 ## Animation and the next priority
 
-Carve, braking, grip recovery, powerslide, rope-tension yank, takeoff and landing responses have been developed. The trailing hand is a natural counterbalance, and both hands must follow the whole-body motion. Feet stay planted for divots and surface response, with noticeable but cohesive compression/recovery at patches and curbs.
+Carve, braking, grip recovery, powerslide, rope yank, takeoff, landing, grinds and hands are developed. Clips decoded from the owner's copy of THPS4 were retargeted onto the Track's riders (Builds 142–150; provenance in authoring/). Feet stay planted on the deck.
 
-**Wipeouts remain unresolved.** Build133 is the latest release, not an approved finish. The owner rejected its relaxed resting poses as unnatural. Stop guessing at limb arrangements. Await the promised screenshots and example videos, then author contact, momentum, tumble and final rest from those references. Keep the rider down at the finish; avoid a standing-looking pose, rigid starfish, cocked joints or an abrupt loss of travel. Show a reviewable slow-motion study and gameplay-speed result before replacing the live animation again.
+**Wipeouts remain unresolved.** The owner rejected Build 133's resting poses and promised reference screenshots and videos. No notes since record them or a sign-off. Don't guess at limb arrangements; author contact, momentum, tumble and final rest from the references when they come.
 
 ## Performance and development boundaries
 
-Phone playability is the priority. Build131 onward was reported much smoother; Build132/133 kept a modest mobile resolution improvement. Current mobile pixel ratio is 1.15. Preserve the gain rather than increasing detail broadly. Keep expensive static scenery combined/baked and character deformation precomputed where practical. Retain source backups before further baking.
+The phone comes first.
+- Builds 182–183 removed the loading lock-up and mid-ride shader stalls.
+- Static scenery is frozen and culled.
+- Phones use a 1.15 pixel ratio, sun-only shadows on the road shaders, and adaptive resolution (never below 0.8).
 
-Test cold start, first ride, the houses coming into view, the cul-de-sac, audio unlock/reload, all riders and stances, free ride, crashes and restart. Use a real phone for performance conclusions; desktop checks and numerical contact tests are not substitutes. Keep nonstandard debug/query controls out of normal gameplay.
+Keep those gains rather than adding detail broadly. Test on a real phone: cold start, first ride, the houses, the cul-de-sac, falls, Continue run and The Canopy. Desktop checks at phone size do not count as phone testing.
+
+`npm test` runs 120 checks, including a move-for-move replay of two scripted rides. If it fails, the ride changed; update its baseline only on purpose. Keep debug address switches out of normal play.
 
 ## Asset rights
 
-Existing provenance records are in credits/. They include inherited source filenames and historical notes; they are retained for attribution, not as a current implementation guide. The Mercedes source is recorded as CC BY-NC-SA 3.0, so this is not a cleared commercial asset bundle. The owner supplied the band's album and described a personal connection; written distribution permission is not included here. Confirm rights before a commercial release. Preserve third-party notices and verify remaining assets during any release audit.
+Provenance is in credits/ and Settings › Credits.
+- The Mercedes is CC BY-NC-SA 3.0, and the skater CC BY-NC 4.0, so this is not a cleared commercial asset bundle.
+- Animation clips and material tiles were decoded from the owner's copy of THPS4 (authoring/THPS4-*.json).
+- The owner supplied the albums.
+
+Confirm rights before any commercial release, and keep third-party notices.
