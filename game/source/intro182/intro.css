@@ -1,0 +1,43 @@
+/* Build 182 intro. It plays on the loading card while the game loads, then
+   carries the logo up into the selection screen. Only opacity and transform
+   animate, so it stays smooth while the scene is being built. */
+#boot-screen .boot-backdrop{position:absolute;inset:0;background:#000;transition:opacity .9s ease}
+#boot-screen .boot-logo{position:relative;width:min(64vw,280px);height:auto;aspect-ratio:1260/850;transform-origin:0 0;transition:transform .9s cubic-bezier(.25,.8,.25,1)}
+#boot-screen .boot-logo img,#boot-screen .boot-logo .wipe,#boot-screen .boot-logo .wipe>span{position:absolute;inset:0;width:100%;height:100%}
+#boot-screen .boot-logo .wipe,#boot-screen .boot-logo .wipe>span{display:block;overflow:hidden}
+#boot-screen .l-year{transform-origin:51% 80%}
+#boot-screen .boot-content{position:relative}
+#boot-screen .intro-mark{position:absolute;inset:0;display:grid;place-items:center;opacity:0;pointer-events:none}
+#boot-screen .intro-mark img{display:block;width:min(62vw,300px);height:auto}
+#boot-screen.intro{cursor:pointer}
+#boot-screen.intro .intro-mark{animation:intro-mark 2.2s .25s both ease-in-out}
+#boot-screen.intro .l-script{animation:intro-rise .7s 2.55s both cubic-bezier(.2,.7,.2,1)}
+#boot-screen.intro .wipe{animation:intro-wipe .42s 3.35s both cubic-bezier(.5,.05,.3,1)}
+#boot-screen.intro .wipe>span{animation:intro-unwipe .42s 3.35s both cubic-bezier(.5,.05,.3,1)}
+#boot-screen.intro .l-track,#boot-screen.intro .l-rule{animation:intro-rise .65s 3.85s both cubic-bezier(.2,.7,.2,1)}
+#boot-screen.intro .l-year{animation:intro-pop .5s 4.45s both cubic-bezier(.3,1.45,.5,1)}
+#boot-screen.intro #load{animation:intro-fade .5s 5s both}
+@keyframes intro-mark{0%{opacity:0;transform:scale(.97)}30%{opacity:1;transform:none}75%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.01)}}
+@keyframes intro-rise{from{opacity:0;transform:translateY(4%)}to{opacity:1;transform:none}}
+@keyframes intro-wipe{from{transform:translateX(-64%)}to{transform:none}}
+@keyframes intro-unwipe{from{transform:translateX(64%)}to{transform:none}}
+@keyframes intro-pop{from{opacity:0;transform:scale(.8) rotate(-4deg)}to{opacity:1;transform:none}}
+@keyframes intro-fade{from{opacity:0}to{opacity:1}}
+/* Into the selection screen: the black lifts as the logo settles into place. */
+#boot-screen.glide{background:transparent;pointer-events:none}
+#boot-screen.glide .boot-backdrop{opacity:0}
+#boot-screen.glide #load{opacity:0;transition:opacity .25s}
+#boot-screen.glide.fade{opacity:0;transition:opacity .6s ease}
+html.intro-glide #masthead .selection-logo{opacity:0}
+/* Sound needs a first touch in most browsers. Say so quietly until it is on. */
+#boot-screen .intro-sound{position:absolute;left:0;right:0;bottom:calc(8% + env(safe-area-inset-bottom));margin:0;text-align:center;font:600 11px/1 Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#fff;opacity:.5;pointer-events:none;transition:opacity .4s}
+#boot-screen.intro .intro-sound{animation:intro-hint .6s 1.2s both}
+html.sound-on #boot-screen .intro-sound,html.sound-muted #boot-screen .intro-sound,#boot-screen.glide .intro-sound{animation:none;opacity:0}
+@keyframes intro-hint{from{opacity:0}to{opacity:.5}}
+@media(prefers-reduced-motion:reduce){
+ #boot-screen.intro .intro-mark{animation-name:intro-fade-out}
+ #boot-screen.intro .l-script,#boot-screen.intro .l-track,#boot-screen.intro .l-rule,#boot-screen.intro .l-year{animation-name:intro-fade}
+ #boot-screen.intro .wipe,#boot-screen.intro .wipe>span{animation:none}
+ #boot-screen .boot-logo{transition:none}
+}
+@keyframes intro-fade-out{0%{opacity:0}30%,75%{opacity:1}100%{opacity:0}}

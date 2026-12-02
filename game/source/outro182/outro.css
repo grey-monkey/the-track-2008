@@ -1,0 +1,39 @@
+/* Build 182 outro reel. Same language as the intro: black, white marks, only
+   opacity and transform animate. Three cards, each fading up and away. */
+#outroReel{position:fixed;inset:0;z-index:9500;display:grid;place-items:center;background:#000;color:#fff;cursor:pointer;opacity:0;-webkit-user-select:none;user-select:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#outroReel[hidden]{display:none!important}
+#outroReel>div{grid-area:1/1;opacity:0}
+#outroReel .outro-logo{position:relative;width:min(64vw,280px);aspect-ratio:1260/850}
+#outroReel .outro-logo img,#outroReel .outro-logo .wipe,#outroReel .outro-logo .wipe>span{position:absolute;inset:0;width:100%;height:100%;display:block}
+#outroReel .outro-logo .wipe,#outroReel .outro-logo .wipe>span{overflow:hidden}
+#outroReel .l-year{transform-origin:51% 80%}
+#outroReel .outro-logo img{opacity:0}
+#outroReel .outro-thanks{max-width:min(86vw,520px);text-align:center}
+#outroReel .outro-kicker{margin:0 0 18px;font:600 clamp(12px,3.3vw,15px)/1.75 TrackSans,Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;opacity:0}
+#outroReel .outro-name{margin:0;font:400 clamp(32px,9.5vw,58px)/1.15 TrackMarker,'Permanent Marker',cursive;text-wrap:balance;transform:rotate(-3deg);opacity:0}
+#outroReel .outro-mark img{display:block;width:min(56vw,260px);height:auto}
+#outroReel.rolling{animation:outro-in .8s both}
+#outroReel.rolling .outro-logo{animation:outro-card 5.7s .2s both}
+#outroReel.rolling .l-script{animation:outro-rise .7s .9s both cubic-bezier(.2,.7,.2,1)}
+#outroReel.rolling .l-strike{opacity:1}
+#outroReel.rolling .wipe{animation:outro-wipe .42s 1.6s both cubic-bezier(.5,.05,.3,1)}
+#outroReel.rolling .wipe>span{animation:outro-unwipe .42s 1.6s both cubic-bezier(.5,.05,.3,1)}
+#outroReel.rolling .l-track,#outroReel.rolling .l-rule{animation:outro-rise .65s 2.05s both cubic-bezier(.2,.7,.2,1)}
+#outroReel.rolling .l-year{animation:outro-pop .5s 2.6s both cubic-bezier(.3,1.45,.5,1)}
+#outroReel.rolling .outro-thanks{animation:outro-card 5.9s 5.9s both}
+#outroReel.rolling .outro-kicker{animation:outro-rise .9s 6.1s both cubic-bezier(.2,.7,.2,1)}
+#outroReel.rolling .outro-name{animation:outro-name 1s 7.1s both cubic-bezier(.2,.7,.2,1)}
+#outroReel.rolling .outro-mark{animation:outro-card 2.6s 12.2s both}
+#outroReel.clearing{opacity:0!important;animation:none;transition:opacity .6s ease}
+/* Each card: in quickly, hold, out. Its children bring themselves in. */
+@keyframes outro-in{from{opacity:0}to{opacity:1}}
+@keyframes outro-card{0%{opacity:0}8%,86%{opacity:1}100%{opacity:0}}
+@keyframes outro-rise{from{opacity:0;transform:translateY(4%)}to{opacity:1;transform:none}}
+@keyframes outro-wipe{from{transform:translateX(-64%)}to{transform:none}}
+@keyframes outro-unwipe{from{transform:translateX(64%)}to{transform:none}}
+@keyframes outro-pop{from{opacity:0;transform:scale(.8) rotate(-4deg)}to{opacity:1;transform:none}}
+@keyframes outro-name{from{opacity:0;transform:translateY(10px) rotate(-3deg) scale(.96)}to{opacity:1;transform:rotate(-3deg)}}
+@media(prefers-reduced-motion:reduce){
+ #outroReel.rolling .l-script,#outroReel.rolling .l-track,#outroReel.rolling .l-rule,#outroReel.rolling .l-year,#outroReel.rolling .outro-kicker,#outroReel.rolling .outro-name{animation-name:outro-in}
+ #outroReel.rolling .wipe,#outroReel.rolling .wipe>span{animation:none}
+}

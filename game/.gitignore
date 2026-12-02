@@ -1,0 +1,8 @@
+node_modules/
+build/
+build-manifest.json
+
+# Yearbook scans show full names; only the cropped headshots are published.
+authoring/players182/
+# Freesound previews used by authoring/audio182-roll.html; re-download from the URL in its header.
+authoring/audio182-sources/

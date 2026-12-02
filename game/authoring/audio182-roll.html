@@ -1,0 +1,49 @@
+<!doctype html>
+<!-- Build 182 rolling sound: recorded182/wheel-roll-road.wav.
+     Source: "skate board rolling" by bruno.auzet, CC0,
+     https://freesound.org/people/bruno.auzet/sounds/836284/ ("Skate board on
+     road, close up. No other sound." Schoeps MS pair, Sound Devices MixPre-10).
+     Public HQ preview (Ogg Vorbis):
+     https://cdn.freesound.org/previews/836/836284_11519060-hq.ogg
+     saved as authoring/audio182-sources/bruno-auzet-skate-board-rolling-836284.ogg
+     (not committed). Serve game/ locally, open this page, save the result.
+     Edits: mono, 32 kHz; the steadiest 18 s of the recorder's "straight rolling"
+     passage (1:35-2:12); slow level drift evened out with a 1 s envelope (at most
+     +/-6 dB); the last 2 s crossfaded into the first (equal power) for a seamless
+     16 s loop; loudness matched to the previous roll sample (-22.9 dBFS RMS). -->
+<meta charset="utf-8"><title>Rolling sound 182</title>
+<body style="background:#222;color:#eee;font:13px sans-serif">
+<script type="module">
+const RATE=32000,LOOP=16,FADE=2,FROM=95,TO=132,TARGET_DB=-22.9;
+async function source(){
+ const ctx=new OfflineAudioContext(1,1,RATE),b=await ctx.decodeAudioData(await (await fetch('./audio182-sources/bruno-auzet-skate-board-rolling-836284.ogg')).arrayBuffer());
+ const x=new Float32Array(b.length);for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c);for(let i=0;i<x.length;i++)x[i]+=d[i]/b.numberOfChannels;}return x;
+}
+const rms=(x,a,b)=>{let s=0;for(let i=a;i<b;i++)s+=x[i]*x[i];return Math.sqrt(s/(b-a));};
+// Steadiest stretch: least level wobble (50 ms frames), least drift, no spikes.
+function steadiest(x){
+ const len=(LOOP+FADE)*RATE,f=Math.round(RATE*.05);let best=null;
+ for(let s=FROM*RATE;s+len<=TO*RATE;s+=RATE/4){
+  const db=[];for(let i=s;i+f<=s+len;i+=f)db.push(20*Math.log10(rms(x,i,i+f)+1e-9));
+  const n=db.length,mean=db.reduce((a,b)=>a+b,0)/n,wobble=Math.sqrt(db.reduce((a,b)=>a+(b-mean)**2,0)/n);
+  const drift=Math.abs(db.slice(0,n/4|0).reduce((a,b)=>a+b,0)/(n/4|0)-db.slice(-(n/4|0)).reduce((a,b)=>a+b,0)/(n/4|0));
+  const spikes=db.filter(v=>v>mean+9).length,score=wobble+drift*.5+spikes;
+  if(!best||score<best.score)best={start:s,score,wobble,drift,spikes};
+ }
+ return best;
+}
+function build(x){
+ const pick=steadiest(x),len=(LOOP+FADE)*RATE,seg=x.slice(pick.start,pick.start+len);
+ // Even out slow drift (speed changes) without touching the texture.
+ const half=RATE/2,smooth=new Float32Array(len);let acc=0,count=0;const sq=seg.map(v=>v*v);
+ for(let i=-half;i<len;i++){const add=i+half;if(add<len){acc+=sq[add];count++;}const drop=i-half-1;if(drop>=0){acc-=sq[drop];count--;}if(i>=0)smooth[i]=Math.sqrt(Math.max(1e-12,acc/count));}
+ const overall=rms(seg,0,len),flat=seg.map((v,i)=>v*Math.min(2,Math.max(.5,overall/smooth[i])));
+ // Seamless loop: the tail fades into the head.
+ const L=LOOP*RATE,F=FADE*RATE,loop=flat.slice(0,L);for(let i=0;i<F;i++){const t=i/F;loop[i]=flat[L+i]*Math.cos(Math.PI/2*t)+flat[i]*Math.sin(Math.PI/2*t);}
+ const g=10**(TARGET_DB/20)/rms(loop,0,L);return {loop:loop.map(v=>v*g),pick};
+}
+function wav(x){const v=new DataView(new ArrayBuffer(44+x.length*2)),w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');v.setUint32(4,36+x.length*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,RATE,true);v.setUint32(28,RATE*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,x.length*2,true);
+ for(let i=0;i<x.length;i++)v.setInt16(44+i*2,Math.round(Math.max(-1,Math.min(1,x[i]))*32767),true);const b=new Uint8Array(v.buffer);let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode(...b.subarray(i,i+32768));return 'data:audio/wav;base64,'+btoa(s);}
+window.renderFiles=async()=>{const {loop,pick}=build(await source());return {'wheel-roll-road.wav':wav(loop),'wheel-roll-road.json':'data:application/json;base64,'+btoa(JSON.stringify({sectionStartSeconds:pick.start/RATE,wobbleDb:+pick.wobble.toFixed(2),driftDb:+pick.drift.toFixed(2),spikes:pick.spikes}))};};
+const files=await window.renderFiles();for(const [name,url]of Object.entries(files)){const a=document.createElement('a');a.href=url;a.download=name;a.textContent=name;a.style='display:block;margin:8px;color:#eee';document.body.append(a);}
+</script>

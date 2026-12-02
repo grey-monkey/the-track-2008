@@ -46,3 +46,6 @@ build178/** -text
 
 # Keep tested Build179 assets byte-identical.
 build179/** -text
+
+# Keep tested Build182 assets byte-identical.
+build182/** -text

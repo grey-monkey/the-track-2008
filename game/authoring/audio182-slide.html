@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- Build 182 powerslide sound: recorded182/wheel-slide-grit.wav.
+     Source (CC0): "Powerslide", "powerslide (2).", "powerslide 3" by jarrondesnudo,
+     https://freesound.org/people/jarrondesnudo/sounds/581378/ (581379, 581380):
+     frontside powerslides on concrete. Public HQ previews (Ogg Vorbis):
+     https://cdn.freesound.org/previews/581/581378_6966770-hq.ogg (and 581379, 581380)
+     saved in authoring/audio182-sources/ (not committed). Serve game/ locally,
+     open this page, save the result. ?source=soundbiter builds the alternative
+     from SoundBiter's "Skateboarding Tricks" (CC BY 4.0, 746602) slide at 20.4 s.
+     Edits: mono, 32 kHz, 120 Hz high-pass; only the sustained part of each slide
+     (from the first to the last moment within 6 dB of its typical loud level); re-cut into a seamless 6 s loop of 90-220 ms
+     slices, each levelled, 25 ms equal-power crossfades (seed 182); loudness
+     matched to the previous slide sample (-18.4 dBFS RMS). The game shapes the
+     build-up and release; the loop is only the sustained grit. -->
+<meta charset="utf-8"><title>Powerslide sound 182</title>
+<body style="background:#222;color:#eee;font:13px sans-serif">
+<script type="module">
+const RATE=32000,LOOP=6,TARGET_DB=-18.4,params=new URLSearchParams(location.search);
+const SOURCES={jarrondesnudo:[['581378',7.4,8.5],['581379',2.8,4.2],['581380',4.7,5.3]],soundbiter:[['746602',20.3,24.5]]};
+const FILE={581378:'jarrondesnudo-powerslide-581378.ogg',581379:'jarrondesnudo-powerslide-2-581379.ogg',581380:'jarrondesnudo-powerslide-3-581380.ogg',746602:'soundbiter-skateboarding-tricks-746602.ogg'};
+async function decode(id){const ctx=new OfflineAudioContext(1,1,RATE),b=await ctx.decodeAudioData(await (await fetch(`./audio182-sources/${FILE[id]}`)).arrayBuffer());const x=new Float32Array(b.length);for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c);for(let i=0;i<x.length;i++)x[i]+=d[i]/b.numberOfChannels;}return x;}
+function highpass(x,hz){const w=2*Math.PI*hz/RATE,c=Math.cos(w),a=Math.sin(w)/(2*.707),b0=(1+c)/2,b1=-(1+c),b2=b0,a0=1+a,a1=-2*c,a2=1-a,y=new Float32Array(x.length);let x1=0,x2=0,y1=0,y2=0;for(let i=0;i<x.length;i++){const v=(b0*x[i]+b1*x1+b2*x2-a1*y1-a2*y2)/a0;x2=x1;x1=x[i];y2=y1;y1=v;y[i]=v;}return y;}
+const rms=(x,a=0,b=x.length)=>{let s=0;for(let i=a;i<b;i++)s+=x[i]*x[i];return Math.sqrt(s/Math.max(1,b-a));};
+// The sustained part of a slide: from the first to the last 20 ms frame within
+// 6 dB of the slide's typical loud level (90th percentile), skipping the build-up.
+function sustained(x,from,to){const f=Math.round(RATE*.02),a=Math.round(from*RATE),b=Math.min(x.length,Math.round(to*RATE)),db=[];for(let i=a;i+f<=b;i+=f)db.push(20*Math.log10(rms(x,i,i+f)+1e-9));const p90=[...db].sort((p,q)=>p-q)[Math.floor(db.length*.9)];let first=db.findIndex(v=>v>p90-6),last=db.length-1;while(last>first&&db[last]<=p90-6)last--;return x.slice(a+first*f,a+(last+1)*f);}
+function random(seed){let t=seed>>>0;return()=>{t+=0x6D2B79F5;let r=Math.imul(t^t>>>15,t|1);r^=r+Math.imul(r^r>>>7,r|61);return((r^r>>>14)>>>0)/4294967296;};}
+function recut(parts,seconds,seed){const rnd=random(seed),fade=Math.round(RATE*.025),total=Math.round(RATE*seconds),out=new Float32Array(total+fade),target=Math.sqrt(parts.reduce((s,p)=>s+rms(p)**2,0)/parts.length);let pos=0;
+ while(pos<total){const part=parts[Math.floor(rnd()*parts.length)],len=Math.min(part.length-1,Math.round(RATE*(.09+rnd()*.13))+fade),start=Math.floor(rnd()*(part.length-len)),level=target/Math.max(1e-6,rms(part,start,start+len));
+  for(let i=0;i<len&&pos+i<out.length;i++){const fi=i<fade?Math.sin(Math.PI/2*i/fade):1,fo=i>=len-fade?Math.cos(Math.PI/2*(i-(len-fade))/fade):1;out[pos+i]+=part[start+i]*level*fi*fo;}pos+=len-fade;}
+ const loop=out.slice(0,total);for(let i=0;i<fade;i++)loop[i]+=out[total+i];return loop;}
+function wav(x){const v=new DataView(new ArrayBuffer(44+x.length*2)),w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');v.setUint32(4,36+x.length*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,RATE,true);v.setUint32(28,RATE*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,x.length*2,true);
+ for(let i=0;i<x.length;i++)v.setInt16(44+i*2,Math.round(Math.max(-1,Math.min(1,x[i]))*32767),true);const b=new Uint8Array(v.buffer);let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode(...b.subarray(i,i+32768));return 'data:audio/wav;base64,'+btoa(s);}
+async function build(name){const parts=[];for(const [id,from,to]of SOURCES[name])parts.push(sustained(highpass(await decode(id),120),from,to));const loop=recut(parts,LOOP,182),g=10**(TARGET_DB/20)/rms(loop);return {loop:loop.map(v=>v*g),sustainSeconds:+(parts.reduce((s,p)=>s+p.length,0)/RATE).toFixed(2)};}
+window.renderFiles=async()=>{const out={};for(const name of params.has('all')?Object.keys(SOURCES):[params.get('source')||'jarrondesnudo']){const r=await build(name);out[name==='jarrondesnudo'?'wheel-slide-grit.wav':`wheel-slide-${name}.wav`]=wav(r.loop);out[name+'.json']='data:application/json;base64,'+btoa(JSON.stringify({sustainSeconds:r.sustainSeconds}));}return out;};
+</script>

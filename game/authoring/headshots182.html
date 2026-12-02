@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- Build 182 player headshots. Serve game/ locally, put the 2008 yearbook scans
+     in authoring/players182/ (DOG.jpeg ... SPRAD.jpeg, kept out of the public repo
+     because they show full names), open this page and save each result to
+     source/assets/players182/<name>.png. Crops keep head and shoulders only.
+     The printed halftone is blurred away, one shared grade evens out the five
+     prints, then each is reduced to a small retro game portrait: few pixels,
+     a 6-level-per-channel palette and ordered (Bayer) dithering. The game
+     scales it up with crisp pixels (image-rendering: pixelated).
+     ?w=80&levels=6 change the portrait size and palette; ?compare shows options. -->
+<meta charset="utf-8"><title>Headshots 182</title>
+<body style="background:#222;color:#eee;font:13px sans-serif">
+<script type="module">
+export const CROPS={DOG:[252,232,1008,1260],SALLY:[161,202,1210,1512],BLACK:[131,202,1250,1562],BOSS:[55,50,880,1100],SPRAD:[217,101,1159,1449]};
+const params=new URLSearchParams(location.search),WIDTH=Number(params.get('w')||80),LEVELS=Number(params.get('levels')||6);
+const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+async function photo(name){
+ const img=new Image();img.src=`./players182/${name}.jpeg`;await img.decode();
+ const [x,y,w,h]=CROPS[name];
+ // Blur with a margin of real picture around the crop, so its edges stay clean.
+ const p=24,mid=document.createElement('canvas');mid.width=w+2*p;mid.height=h+2*p;const m=mid.getContext('2d');
+ m.filter=`blur(${(w/1000*2.6).toFixed(2)}px)`;m.drawImage(img,x-p,y-p,w+2*p,h+2*p,0,0,w+2*p,h+2*p);
+ const out=document.createElement('canvas');out.width=480;out.height=600;const o=out.getContext('2d');
+ o.imageSmoothingQuality='high';o.filter='contrast(1.12) saturate(1.05) sepia(.1) brightness(1.03)';o.drawImage(mid,p,p,w,h,0,0,480,600);
+ return out;
+}
+function retro(source,width=WIDTH,levels=LEVELS){
+ const W=width,H=Math.round(width*1.25),c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+ g.imageSmoothingQuality='high';g.drawImage(source,0,0,W,H);
+ const d=g.getImageData(0,0,W,H),px=d.data,L=levels-1;
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4,t=(BAYER[(y%4)*4+x%4]+.5)/16-.5;for(let k=0;k<3;k++)px[i+k]=Math.round(Math.max(0,Math.min(L,px[i+k]/255*L+t)))*255/L;}
+ g.putImageData(d,0,0);return c;
+}
+window.headshots=async()=>Object.fromEntries(await Promise.all(Object.keys(CROPS).map(async n=>[n,retro(await photo(n)).toDataURL('image/png')])));
+const show=(url,label)=>{const a=document.createElement('a');a.href=url;a.download=label;a.innerHTML=`<img src="${url}" width="192" height="240" style="image-rendering:pixelated;display:block">${label}`;a.style='display:inline-block;margin:6px;text-align:center;color:#eee';document.body.append(a);};
+if(params.has('compare')){for(const [w,l] of [[64,5],[80,6],[96,6],[112,7]]){for(const n of ['DOG','BOSS','SPRAD']){const c=retro(await photo(n),w,l);show(c.toDataURL('image/png'),`${n} ${w}px ${l}lv`);}document.body.append(document.createElement('br'));}}
+else for(const [name,url]of Object.entries(await window.headshots()))show(url,name.toLowerCase()+'.png');
+</script>
