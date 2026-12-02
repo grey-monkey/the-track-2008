@@ -11,7 +11,7 @@ function numberPaint(canvas,text,center=false){
 
 }
 import {PUFF_POINTS,SECOND_HAND_POINTS,SECOND_HAND_SECONDS} from '../second-hand-rules167.mjs';
-const names={'secret-backflip':'Backflip',ring:'Smoke ring',ollie:'Ollie',kickflip:'Kickflip',shoveit:'Pop shove-it',manual:'Manual',fiftyfifty:'50-50',boardslide:'Boardslide',powerslide:'Powerslide'};
+const names={'secret-backflip':'Backflip',ring:'Smoke ring',lap:'Lap',mixtape:'Secret Mixtape',ollie:'Ollie',kickflip:'Kickflip',shoveit:'Pop shove-it',manual:'Manual',fiftyfifty:'50-50',boardslide:'Boardslide',powerslide:'Powerslide'};
 const boardNames={STREET:'ELEMENT',CRUISER:'DOGTOWN',LONGBOARD:'LONGBOARD',HANDMEDOWN:'PINTAIL'};
 export function createScoreHud(root){
  const scoreHud=document.createElement('div');scoreHud.id='scoreHud';scoreHud.hidden=true;scoreHud.setAttribute('role','button');scoreHud.tabIndex=0;scoreHud.setAttribute('aria-label','Score. Tap to pause');
@@ -36,7 +36,7 @@ export function createScoreHud(root){
   const preview=slidePoints?{names:['powerslide'],base:slidePoints,multiplier:1}:null;
   const run=sim.combo??preview??(sim.lastCombo&&sim.time-sim.lastCombo.time<2.2?sim.lastCombo:null);trickHud.hidden=!active||!run;
   if(!run){previousKey='';return;}
-  const state=run.failed?'bailed':run.value?'banked':'active',text=run.value?String(run.value):`${Math.round(run.base)} × ${run.multiplier}`,label=run.trip?(run.value||run.failed?'Trip':'Trip · '+(names[run.names.at(-1)]??run.names.at(-1))):run.names.map(n=>names[n]??n).join(' + '),key=state+text+label;
+  const state=run.failed?'bailed':run.value?'banked':'active',text=run.value?String(run.value):`${Math.round(run.base)} × ${run.multiplier}`,tag=run.trip&&run.sesh?'Hotbox':run.trip?'Trip':run.sesh?'Sesh':null,label=tag?(run.value||run.failed?tag:tag+' · '+(names[run.names.at(-1)]??run.names.at(-1))):run.names.map(n=>names[n]??n).join(' + '),key=state+text+label;
   if(key===previousKey)return;const changed=state+label!==trickHud.dataset.event;trickHud.dataset.event=state+label;trickHud.dataset.state=state;trickHud.classList.toggle('bailed',!!run.failed);comboCanvas.hidden=!!run.failed;comboText.textContent=run.failed?'BAIL':text;trickNames.textContent=label;
   if(!run.failed)numberPaint(comboCanvas,text,true);
   if(changed&&!reducedMotion())trickHud.animate([{opacity:.5,translate:'0 5px'},{opacity:1,translate:'0 0'}],{duration:140});previousKey=key;

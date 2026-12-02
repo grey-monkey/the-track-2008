@@ -1,5 +1,6 @@
 import {HazardWorld,sweepBox} from '../hazards.js';
 import {CANOPY,TRIGGER,ENTRY,entryLocal,entryPoint,CHAIR_CENTERS,canopyWalls} from './layout.mjs';
+import {wallRail,layHotboxRings,arrivalLaunch,addSeshPoints,MIXTAPE_POINTS} from '../canopy185/session.mjs';
 export const REVEAL_SECONDS=9.4;
 const tau=Math.PI*2,angle=a=>Math.atan2(Math.sin(a),Math.cos(a));
 export class CircleDiscovery{
@@ -27,6 +28,8 @@ export class CanopyRoute{
   const solids=[...canopyWalls(),{kind:'BISTRO_TABLE',x:600,z:600,hx:.56,hz:.56,bottom:0,top:.79,yaw:0},...CHAIR_CENTERS.map(c=>({kind:'BISTRO_CHAIR',...c,hx:.33,hz:.33,bottom:0,top:.9,yaw:0}))];
   this.canopyHazards=new HazardWorld({covers:[],drains:[],solids},{surface:()=>0});
   this.canopyHazards.skateHeight=()=>0;
+  // Build 185: the wall cap is a grind ledge; Hotbox rings spiral around the umbrella.
+  this.canopyHazards.grindRails=[wallRail()];this.canopyHazards.secretRings=[];
   this.canopyHazards.rideable=this.canopyHazards.asphalt=(x,z)=>Math.hypot(x-600,z-600)<CANOPY.radius||(Math.abs(x-600)<1.7&&z>=607&&z<615);
  }
  get busy(){return this.state==='reaction'||!!this.transition;}
@@ -35,7 +38,7 @@ export class CanopyRoute{
   const r=sim.rider;if(!['riding','coasting'].includes(sim.phase)){this.circle.reset();return;}
   if(this.busy||r.holding)return;
   if(sim.area==='canopy'){
-   if(!this.found&&this.circle.step(r,dt)){this.found=true;this.rewardAge=0;this.callbacks.onReward?.(sim);}
+   if(!this.found&&this.circle.step(r,dt)){this.found=true;this.rewardAge=0;addSeshPoints(sim,'mixtape',MIXTAPE_POINTS);this.callbacks.onReward?.(sim);}
    if(r.z>612.6&&old.z<=612.6&&Math.abs(r.x-600)<1.6&&r.vz>0)this.beginTransition('track',sim);
   }else{
    if(this.state==='locked'&&this.deployment>.96&&r.height<.08&&r.up<=0&&sweepBox(old,r,TRIGGER,.12)&&Math.hypot(r.vx,r.vz)>.35){
@@ -71,7 +74,11 @@ export class CanopyRoute{
   const p=area==='canopy'?{x:600,z:607.8}:entryPoint(0,-2),h=area==='canopy'?0:-Math.PI/2-ENTRY.yaw;
   (area==='canopy'?this.canopyHazards:this.trackHazards).attach(sim);
   Object.assign(r,p,{heading:h,vx:Math.cos(h)*speed,vz:Math.sin(h)*speed,holding:false,tension:0,height:0,up:0,airY:null,groundY:area==='canopy'?0:ENTRY.y,lean:0,wobble:0,speedWobble:0,speedWobbleOffset:0,speedWobbleLean:0,straightFastTime:0,grind:null,powerslide:null,pushStart:null,trick:null});
-  sim.board=undefined;sim.gateExit=null;this.circle.reset();this.callbacks.onSwap?.();this.callbacks.onEnter?.(area);
+  sim.board=undefined;sim.gateExit=null;this.circle.reset();sim.seshLap=null;sim.secretLastBody=null;
+  // Arriving with the spliff lit is a Hotbox: the first rings wait just past the arrival.
+  if(area==='canopy')layHotboxRings(sim,arrivalLaunch(speed,sim.options.board));
+  // Rolling back up the tunnel is how a Sesh is cashed in.
+  if(area==='track'&&sim.combo?.sesh&&sim.combo.landedAt==null)sim.combo.landedAt=sim.time;this.callbacks.onSwap?.();this.callbacks.onEnter?.(area);
  }
  leave(){if(this.state==='reaction'){this.state='open';this.callbacks.onOpen?.();}this.transition=null;this.circle.reset();}
  inTunnel(r,q=entryLocal(r.x,r.z)){

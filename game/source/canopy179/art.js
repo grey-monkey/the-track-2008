@@ -8,6 +8,8 @@ import {height} from '../world.js';
 import {HazardWorld} from '../hazards.js';
 import {installRoadShadows} from '../road-shadows.js';
 import {siteMaterial} from '../barriers90.js';
+import {hotbox} from '../canopy185/session.mjs';
+import {secretGlow} from '../secret-spliff149.mjs';
 const smooth=(a,b,x)=>T.MathUtils.smoothstep(x,a,b);
 function grainMap(kind){
  const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');let seed=177;
@@ -202,7 +204,8 @@ export function installCanopyArt(view,route){
    cd.position.set(.26,1.01+Math.sin(sim.time*2)*.035,.12);cd.rotation.set(.45,sim.time*1.6,.15);
    if(route.found&&route.rewardAge<1.1){const f=smooth(0,1.1,route.rewardAge);cd.position.lerp(new T.Vector3(sim.rider.x-600,sim.rider.height+1.1,sim.rider.z-600),f);cd.position.y+=Math.sin(f*Math.PI)*.7;cd.rotation.y+=f*16;cd.scale.setScalar(1-.75*f);}else cd.scale.setScalar(1);
    const shadows=view.renderer.shadowMap.enabled;view.renderer.shadowMap.enabled=true;view.renderer.shadowMap.type=T.PCFSoftShadowMap;
-   view.finish.material.uniforms.secretGold.value=0;view.finish.material.uniforms.exitFade.value=0;
+   // Build 185: the warm Secret Spliff grade carries into a Hotbox; otherwise the room keeps its own look.
+   view.finish.material.uniforms.secretGold.value=hotbox(sim)?secretGlow(sim,menu):0;view.finish.material.uniforms.exitFade.value=0;
    view.finish.render(view.renderer,scene,view.camera);
    view.renderer.shadowMap.enabled=shadows;objects.forEach((o,i)=>parents[i].add(o));
    eveningUniforms.eveningNight.value=night;eveningUniforms.eveningDirect.value=direct;eveningUniforms.eveningLamp.value=lampPower;memoryLight.shadowReady.value=shadowReady;

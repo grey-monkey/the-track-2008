@@ -30,11 +30,11 @@ test('Tunnel transition keeps character, board, score and car; return preserves 
  route.advance(2,sim);assert(!route.busy);Object.assign(sim.rider,{x:600,z:612.8,vz:3});route.afterStep(sim,{x:600,z:612.5},STEP);route.advance(.5,sim);assert.equal(sim.area,'track');assert.equal(route.state,'open');assert.equal(sim.hazards,route.trackHazards);assert.equal(sim.score,325);
  const p=entryPoint(0,4);assert(Math.abs(tunnelFloor(p.x,p.z)-(ENTRY.y-1.8))<1e-10);
 });
-test('The Canopy uses real free-ride physics: Boss can ride concrete but still cannot ollie; furniture still causes a crash',()=>{
+test('The Canopy uses real free-ride physics: everyone rides the concrete and (Build 185) can ollie there, not on the track; furniture still causes a crash',()=>{
  for(const rider of ['BOSS','DOG','SALLY','BLACK']){
   const{route,sim}=fixture(rider,'STREET');route.place(sim,'canopy',2);sim.rider.x=604;sim.rider.z=605;sim.rider.heading=-Math.PI/2;sim.rider.vx=0;sim.rider.vz=-2;
   for(let i=0;i<120;i++)sim.step();assert.equal(sim.phase,'coasting',rider);assert(sim.rider.z<604);assert.equal(sim.rider.height,0);
-  if(rider==='BOSS'||rider==='DOG'){assert(!sim.ollie());assert(!sim.performTrick('kickflip'));}
+  if(rider==='BOSS'||rider==='DOG'){const up=fixture(rider,'STREET').sim;assert(!up.ollie(),'not on the track');assert(sim.ollie(),rider+' ollies in the Canopy');for(let i=0;i<120&&!(sim.rider.height===0&&sim.rider.up<=0);i++)sim.step();assert.equal(sim.phase,'coasting');sim.combo=null;}
   Object.assign(sim.rider,{x:600,z:602.3,heading:-Math.PI/2,vx:0,vz:-4});
   for(let i=0;i<100&&sim.phase==='coasting';i++)sim.step();assert.equal(sim.phase,'crashed');assert.match(sim.stats.crashReason,/BISTRO/);
  }

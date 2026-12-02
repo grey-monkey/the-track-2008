@@ -1,16 +1,13 @@
-# The Track: 2008 - Build 184
+# The Track: 2008 - Build 185
 
-[Play](https://grey-monkey.github.io/the-track-2008/) | [Previous build](build183/playtest183.html?v=183)
+[Play](https://grey-monkey.github.io/the-track-2008/) | [Previous build](build184/playtest184.html?v=184)
 
-A closer camera on phones, two first-ride tips, and a best score for each
-rider. On a tall phone screen the chase camera sits a little closer and lower
-and keeps up better at speed, so the rider is bigger and lower in the frame.
-The first time out, one line suggests letting go of the rope, then one line
-suggests pushing; after that they never show again. Wipeout and Run complete
-show each rider's best evening total, kept on the device. The spoiler prompt
-before How to ride reads better. And something hidden got a lot more fun.
+Something hidden got finished: it has more to do now, a score of its own,
+and it sounds like where it is. Everything else rides exactly as it did in
+Build 184, which brought a closer camera on phones, two first-ride tips and a
+best score for each rider.
 
-[Release notes](RELEASE-184.txt)
+[Release notes](RELEASE-185.txt) | [Build 184 notes](RELEASE-184.txt)
 
 Editable source: game/ (npm install, npm run build, npm start).
 

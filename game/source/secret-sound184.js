@@ -3,10 +3,12 @@
 // wind recording swept through a filter (white noise until it has loaded), and
 // the chime, ember crackle and breath are made here from tones and noise.
 // A ring's chime climbs a pentatonic scale with each ring caught on a Trip.
+// (Build 185: they also echo in The Canopy, through the room's reverb send.)
 const PENTATONIC=[0,2,4,7,9],ROOT=523.25;
 export class SecretSounds{
  constructor(sound){this.sound=sound;this.sim=null;this.rings=0;this.puffs=0;this.noiseBuffer=null;this.crackleBuffer=null;this.echo=null;}
  get ctx(){return this.sound.ctx;}
+ get out(){if(!this.bus){this.bus=this.ctx.createGain();this.bus.connect(this.sound.master);if(this.sound.room)this.bus.connect(this.sound.room.send);}return this.bus;}
  update(sim){
   if(!this.ctx||!this.sound.on||!sim)return;
   const rings=Object.keys(sim.secretRingsTaken??{}).length,puffs=sim.secretPuffs?.length??0;
@@ -27,7 +29,7 @@ export class SecretSounds{
  source(buffer,at,offset=0,rate=1){const s=this.ctx.createBufferSource();s.buffer=buffer;s.playbackRate.value=rate;s.start(at,Math.min(offset,Math.max(0,buffer.duration-1)));return s;}
  envelope(at,peak,attack,length){const g=this.ctx.createGain();g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(peak,at+attack);g.gain.exponentialRampToValueAtTime(.0001,at+length);return g;}
  ring(count=0){
-  const a=this.ctx,at=a.currentTime+.005,out=this.sound.master,wind=this.sound.buffers?.wind;
+  const a=this.ctx,at=a.currentTime+.005,out=this.out,wind=this.sound.buffers?.wind;
   // Through the smoke: air swelling past, brightening, then gone.
   const air=wind?this.source(wind,at,((count*7.3)%Math.max(1,wind.duration-2)),1.7):this.source(this.noise(),at,(count*.37)%1);
   const band=a.createBiquadFilter();band.type='bandpass';band.Q.value=1.1;band.frequency.setValueAtTime(320,at);band.frequency.exponentialRampToValueAtTime(1700,at+.22);band.frequency.exponentialRampToValueAtTime(480,at+.6);
@@ -38,7 +40,7 @@ export class SecretSounds{
   bell.connect(out);bell.connect(echo);
  }
  hit(){
-  const a=this.ctx,at=a.currentTime+.005,out=this.sound.master,noise=this.noise();
+  const a=this.ctx,at=a.currentTime+.005,out=this.out,noise=this.noise();
   // The ember catching on the draw.
   const pops=this.source(this.crackle(),at),high=a.createBiquadFilter();high.type='highpass';high.frequency.value=1500;pops.connect(high).connect(this.envelope(at,.20,.004,.42)).connect(out);
   // A quick inhale...

@@ -1,0 +1,118 @@
+THE TRACK 2008 - BUILD 185
+The Canopy, finished: every trick for everyone, a wall to grind, one Sesh
+score, the sound of a concrete room, and a Hotbox
+
+Built from the Build 179 source (game/), as Builds 182 to 184 were. Outside
+The Canopy there is no change to controls, rider physics, boards, scoring
+rules, sounds or scenery. The 120 s replay of two scripted rides still matches
+its recorded baseline move for move. Finding The Canopy is unchanged.
+
+The Build 176 design for The Canopy said "no invented ramps, tricks or extra
+objectives". That rule is now lifted down there, and only there. It still has
+no added objects, signs, arrows or score boxes.
+
+EVERY TRICK FOR EVERYONE
+- In The Canopy every rider can ollie, kickflip, shove-it, manual and grind
+  on any board, Boss and Dog on a longboard included. Back up on the track the
+  usual rules for each rider and board apply again.
+
+THE WALL IS A LEDGE
+- The knee-high round wall (0.55 m) is a grind ledge all the way round,
+  except a few metres either side of the tunnel mouth. Hold grind (G, or a
+  second finger) and ollie beside it: like a ledge in THPS the board snaps on
+  even though the wall is taller than an ollie, going up or coming down, from
+  up to 0.9 m away and 40 degrees off the wall. It is scored like any grind
+  (50-50 or boardslide) and balanced the same way.
+- Letting go turns the rider about 20 degrees back into the room: at 7 m/s
+  that leaves over a second to steer before the wall comes round again, at
+  3 m/s about three. Grinding off either end kicks the rider about 30 degrees
+  into the room, clear of the tunnel's side walls.
+- A slow, steep jump from the middle of the room does not reach it.
+
+ONE SESH SCORE
+- Everything done in The Canopy goes into one running combo, shown as
+  "Sesh". Each full lap round the table (either way) adds 150 and raises the
+  multiplier by one; tricks and grinds add as usual; finding the Secret
+  Mixtape adds 500. Cutting through the middle starts the lap count again.
+- It does not pay out on landing as combos usually do. It pays when the rider
+  rolls back up the tunnel. A wipeout loses it, like any combo. The multiplier
+  stops at x10, as on a Trip.
+
+SOUND OF A CONCRETE ROOM
+- Wheels, pops, landings, grinds, wipeouts, and the smoke-ring and hit sounds
+  now echo in The Canopy: a short reverb of about a second, with the quick
+  flutter of sound bouncing between facing walls. Before this build only the
+  wheels were heard down there; pops, landings, grinds and wipeouts were
+  silent. The car's music still plays low as before, without the echo.
+- The wall lamps hum faintly (a 120 Hz ballast hum and a little fizz). It is
+  only heard within a couple of metres of a lamp, panned to its side.
+- Finding the Secret Mixtape now snaps a CD case shut and spins the disc up
+  as it flies to the rider, as well as the chime it already had.
+- All three are made in the browser from tones and noise, like the chime and
+  the Secret Spliff ring and hit sounds; there are no new recordings. Rendered
+  offline through the game's mix, the echo adds about 2.5 to 3 dB just after a
+  pop or a drop off the wall. The CD sound peaks at 0.12, against 0.13 for a
+  ring chime; the hum peaks at 0.01 beside a lamp. Nothing clips.
+
+HOTBOX
+Arrive in The Canopy with the Secret Spliff still lit and it is a Hotbox.
+- The room fills with smoke: drifts of it turn slowly round the umbrella, the
+  dark beyond the wall goes smoky grey, and the Secret Spliff's warm grade
+  carries into the room (it was switched off down there before).
+- Twelve smoke rings per Hotbox. The first few hang just past the end of the
+  tunnel. After that, each ollie blows the rings still to catch out ahead of
+  the rider, round the umbrella in the direction they are circling. A ghost
+  rider flies them from that jump: the same gravity curve, air drag, keyboard
+  steering and smoke ceiling, holding a circle 4.5 to 8.5 m out. So every set
+  fits that jump, on any board at any speed. Rings from the jump before fade
+  away and can no longer be caught.
+- A ring that glows orange inside still means "fly through, then tap" for one
+  of the spliff's three hits. Each ring adds 3 s and 100 points, as on the
+  track. The rings down here are dimmer and thinner, lit only by the moon.
+- The smoke holds a float in the room. A floating rider who drifts to the wall
+  is turned back, and is kept out of the tunnel mouth, so nobody lands on the
+  tunnel's side walls. A rising float slows under the smoke at about 4.6 m and
+  tops out at 5.4 m. A jump inside the tunnel tops out under its roof.
+- The Sesh and the Trip become one combo, shown as "Hotbox". It pays once the
+  spliff is over and the rider is out of The Canopy on their wheels, whichever
+  comes last. A wipeout loses it.
+
+SITE
+- build185/ uses the shared assets like build184/ (no new shared files); the
+  eight textures named inside the 3D models sit beside the page as before.
+- RELEASE-184.txt said the Secret Spliff ring and hit sounds were the first in
+  the game not made from recordings. That was wrong: the Secret Mixtape chime
+  was already made from tones. It now says so.
+
+Validation: 120 automated checks (110 from Build 184 and 10 new):
+- every trick for everyone in The Canopy, and only there;
+- the wall ledge caught and ground by all four rider and board pairs at 3, 5
+  and 7 m/s from straight along it, 15 and 30 degrees, each riding away into
+  the room with the grind in the Sesh; the steep jump from the middle not
+  catching it;
+- grinding off both ends with no crash, clear of the tunnel walls;
+- laps adding 150 and the multiplier either way round, and cutting through
+  the middle not counting;
+- the Sesh holding across landings, paying out up the tunnel, and lost to a
+  wipeout;
+- the Mixtape adding 500;
+- the Hotbox only with the spliff lit, its first rings laid in the room, and
+  each jump laying fresh rings while the old ones fade and cannot be caught;
+- a player stand-in steering at keyboard strength (and at 70% of it), tapping
+  after the glowing rings, catching at least 10 of the 12 rings on every
+  board with and without hits left (all 12 in the probe runs), staying under
+  the smoke and inside the room, and the twelve never laid again;
+- a float into the wall turned back with no crash, and a jump in the tunnel
+  topping out under its roof and carrying on up the passage;
+- the room's reverb and the lamp hum.
+Two earlier checks were updated for the new rules: Boss and Dog on a
+longboard still cannot ollie on the track, and now can in The Canopy.
+In the browser at phone size (412x892), as Dog on a longboard: a Hotbox
+arrival with eleven rings laid (three hits left), the smoke in the room and
+the warm grade on; an ollie laying fresh rings, two caught, shown as
+"Hotbox · Smoke ring"; a tap lifting the rider to 4.5 m; and, with the spliff
+over, a ride onto the wall at 5 m/s ground along it as "Sesh · 50-50". No
+errors.
+
+Play: https://grey-monkey.github.io/the-track-2008/build185/playtest185.html?v=185
+Local: cd game && npm install && npm run build && npm start

@@ -33,7 +33,9 @@ function support(sim,p){
 export function tryGrind(sim,old={},input={},dt=1/120){
  const r=sim.rider;
  if(r.grind||sim.phase!=='coasting'||r.holding||!input.grind||!canTrickNow(sim,'grind')||r.ollieMustBail||sim.time<(r.grindCooldownUntil??0))return false;
- if(!(dt>0&&Number.isFinite(dt))||!Number.isFinite(r.up)||r.up>0)return false;
+ if(!(dt>0&&Number.isFinite(dt))||!Number.isFinite(r.up))return false;
+ // Only a ledge with reach (a snap up onto a cap taller than an ollie) catches a rising rider.
+ const rising=r.up>0;
  const ground=floor(sim,r.x,r.z),y=Number.isFinite(r.airY)?r.airY:floor(sim,old.x??r.x,old.z??r.z)+Math.max(0,r.height||0);
  // A finite airY can survive a state change. Actual clearance is required;
  // simply rolling beside or over the curb never creates an automatic grind.
@@ -42,7 +44,7 @@ export function tryGrind(sim,old={},input={},dt=1/120){
  const previous=Number.isFinite(old.airY)?old.airY:y;
  const nextY=y+(r.up-G*dt)*dt;let best=null;
  for(const rail of sim.hazards?.grindRails??[]){
-  if(!Number.isFinite(rail.length)||rail.length<=0)continue;
+  if(!Number.isFinite(rail.length)||rail.length<=0||rising&&!(rail.reach>0))continue;
   for(let i=1;i<rail.points.length;i++){
    const seg=segment(rail.points[i-1],rail.points[i]);if(!seg)continue;
    const t=clamp(((r.x-seg.a.x)*seg.tx+(r.z-seg.a.z)*seg.tz)/seg.len,0,1),p=point(seg,t);
@@ -53,7 +55,8 @@ export function tryGrind(sim,old={},input={},dt=1/120){
    // Do not capture while passing underneath, or falling from far above it.
    const crossed=Math.max(previous,y)>=p.y-.025&&nextY<=p.y+.025;
    const close=Math.abs(y-p.y)<=.065&&previous>=p.y-.025;
-   if(!(crossed||close)||y<p.y-.065||Math.abs(y-p.y)>.30)continue;
+   const below=p.y-y,snap=rail.reach>0&&below<=rail.reach&&below>=-.30;
+   if(!snap&&(!(crossed||close)||y<p.y-.065||Math.abs(y-p.y)>.30))continue;
    if(best&&best.distance<=distance)continue;
    best={rail,p,direction,distance,along,offset:(-p.tz*dx+p.tx*dz)*direction};
   }
@@ -96,7 +99,7 @@ export function stepGrind(sim,input={},dt=1/120){
  if(Math.abs(g.balance)>=1){
   r.grind=null;r.grindCooldownUntil=sim.time+COOLDOWN;sim.crash('GRIND',g.speed);return true;
  }
- if(next<=0||next>=rail.length||g.speed<MIN_SPEED)exitGrind(sim);
+ if(next<=0||next>=rail.length||g.speed<MIN_SPEED)exitGrind(sim,{end:next<=0||next>=rail.length});
  return true;
 }
 
@@ -104,18 +107,20 @@ export function stepGrind(sim,input={},dt=1/120){
  * zero chooses the authored street side. Horizontal speed is conserved,
  * dividing it into tangential carry and a bounded lateral exit component.
  * Pop supplies a modest vertical impulse; banking belongs to normal landing. */
-export function exitGrind(sim,{pop=false,side=0}={}){
+export function exitGrind(sim,{pop=false,side=0,end=false}={}){
  const r=sim.rider,g=r.grind;if(!g)return false;
  const rail=railFor(sim,g.railId),p=rail&&sample(rail,g.s);
  const tx=p?.tx??Math.cos(r.heading)*g.direction,tz=p?.tz??Math.sin(r.heading)*g.direction;
  const outSide=Math.sign(side)||Math.sign(rail?.streetSide||1),speed=Math.max(0,g.speed);
- const lateral=Math.min(pop?1.35:1.15,speed*.28),along=Math.sqrt(Math.max(0,speed*speed-lateral*lateral));
+ // A rail with endKick sends a rider off its end angled away from it; with
+ // exitKick, any other way off it too (the Canopy wall).
+ const kick=end&&rail?.endKick?Math.min(4,speed*rail.endKick):rail?.exitKick?Math.min(3,speed*rail.exitKick):0,lateral=Math.max(kick,Math.min(pop?1.35:1.15,speed*.28)),along=Math.sqrt(Math.max(0,speed*speed-lateral*lateral));
  // The lumber edge gets a small step-out and release hop to clear its supports.
- const clearance=rail?.entryAssist ? .12 : .06;
+ const clearance=rail?.exitClearance??(rail?.entryAssist ? .12 : .06);
  r.x+=(-tz)*outSide*clearance;r.z+=tx*outSide*clearance;
  r.vx=tx*g.direction*along-tz*outSide*lateral;r.vz=tz*g.direction*along+tx*outSide*lateral;
  const worldY=p?.y??(Number.isFinite(r.airY)?r.airY:floor(sim,r.x,r.z)+Math.max(0,r.height||0));
- r.groundY=floor(sim,r.x,r.z);r.airY=worldY+.012;r.height=Math.max(.012,r.airY-r.groundY);r.up=pop?2.35:(rail?.entryAssist ? .65 : 0);
+ r.groundY=floor(sim,r.x,r.z);r.airY=worldY+.012;r.height=Math.max(.012,r.airY-r.groundY);r.up=pop?2.35:(rail?.exitUp??(rail?.entryAssist ? .65 : 0));
  r.heading=Math.atan2(r.vz,r.vx);r.grind=null;r.grindCooldownUntil=sim.time+COOLDOWN;
  r.grindExit={kind:g.kind,time:sim.time,side:g.side,direction:g.direction,pop:!!pop};
  r.airStarted=sim.time;r.airSource='grind';r.lean=0;r.manual=false;r.trick=null;r.bufferedTrick=null;

@@ -29,7 +29,8 @@ const GHOST_LOOK=6,DT=1/120,EMBER_TAP=.15;
 const BODY=.95;
 
 export function spliffActive(sim){return sim.secretEffect==='spliff'&&sim.secretSpliffUntil>sim.time;}
-export function canTrickNow(sim,kind){return spliffActive(sim)||canTrick(sim.options.rider,sim.options.board,kind);}
+// Every trick is open to everyone while the spliff lasts, and down in The Canopy.
+export function canTrickNow(sim,kind){return spliffActive(sim)||sim.area==='canopy'||canTrick(sim.options.rider,sim.options.board,kind);}
 
 export function addTripPoints(sim,name,points,counts=false){
  const c=sim.combo??={names:[],base:0,multiplier:0};
@@ -116,7 +117,8 @@ export function collectSmokeRings(sim,rings=sim.hazards?.secretRings){
  if(!rings?.length||!spliffActive(sim)||!['riding','coasting'].includes(sim.phase))return 0;
  const taken=sim.secretRingsTaken??={};let count=0;
  for(const ring of rings){
-  if(taken[ring.id]!=null||distanceToSegment(ring,previous,body)>RING_REACH)continue;
+  // (A Hotbox ring left from an earlier jump is fading out and can't be caught.)
+  if(taken[ring.id]!=null||ring.goneAt!=null||distanceToSegment(ring,previous,body)>RING_REACH)continue;
   taken[ring.id]=sim.time;count++;addSecretSeconds(sim,RING_SECONDS);addTripPoints(sim,'ring',RING_POINTS);
  }
  return count;

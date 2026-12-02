@@ -77,8 +77,8 @@ excluded (Second-Hand Smoke is untouched). What happens next is new.
   recording swept through a filter) and a soft chime that climbs a
   five-note scale with each ring caught on the Trip. A hit makes an ember
   crackle, a short draw, then a long exhale over a low swell of lift. The
-  chime, crackle and breath are made in the browser from tones and noise;
-  they are the first sounds in the game that are not recordings.
+  chime, crackle and breath are made in the browser from tones and noise,
+  as the Secret Mixtape chime already was.
 - One Trip score. The backflip (250), every trick and every ring go into one
   running combo, shown as "Trip". It does not pay out on landing as combos
   usually do; it pays once gravity is back to normal and the rider is on

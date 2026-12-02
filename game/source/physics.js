@@ -16,6 +16,7 @@ import {carPath,carHeading,roadSlope,rideRoadDetails} from './road-details.js';
 import {ollieOutcome} from './trick-rules.js';
 import {canTrickNow,spliffActive,startTrip,tripHolds,secretHit,collectSmokeRings,TRIP_MAX_MULTIPLIER,SPLIFF_FLIP_SECONDS} from './secret-trip184.mjs';
 import {carCollision} from './car-collision.js';
+import {stepCanopy,seshHolds,inCanopy,hotbox,layHotboxRings} from './canopy185/session.mjs';
 import {BOARD_FEEL,SLIDE_INTENT,personalitySlide,TOW_FEEL,carryCarveMomentum} from './board-personalities.js';
 import {bulbSpeedAllowance,sample,heading,curvature,height,roadDistance,clamp,mix,angle,LENGTH,RIDERS,BOARDS} from './world.js';
 export const STEP=1/120;
@@ -27,11 +28,11 @@ export class Ride {
  targetSpeed(){return this.driving.target(this.car.s);}
 
  release(){if(this.phase!=='riding'||!this.rider.holding)return false;this.rider.holding=false;this.rider.tension=0;this.phase='coasting';this.phaseTime=0;return true;}
- addTrick(kind){const value={ollie:50,kickflip:150,shoveit:120,manual:40,fiftyfifty:100,boardslide:200,powerslide:100}[kind]??0;if(!this.combo)this.combo={names:[],base:0,multiplier:0,trip:spliffActive(this)};this.combo.names.push(kind);this.combo.base+=value;this.combo.multiplier=this.combo.trip?Math.min(TRIP_MAX_MULTIPLIER,this.combo.multiplier+1):this.combo.multiplier+1;this.combo.landedAt=null;}
+ addTrick(kind){const value={ollie:50,kickflip:150,shoveit:120,manual:40,fiftyfifty:100,boardslide:200,powerslide:100}[kind]??0;if(!this.combo)this.combo={names:[],base:0,multiplier:0,trip:spliffActive(this),sesh:inCanopy(this)};this.combo.names.push(kind);this.combo.base+=value;this.combo.multiplier=this.combo.trip||this.combo.sesh?Math.min(TRIP_MAX_MULTIPLIER,this.combo.multiplier+1):this.combo.multiplier+1;this.combo.landedAt=null;}
  ollie(kind='ollie'){
   const r=this.rider;if(this.gateExit||!['riding','coasting'].includes(this.phase)||!['ollie','kickflip','shoveit'].includes(kind))return false;
   if(r.grind)return kind==='ollie'?exitGrind(this,{pop:true}):false;
-  const outcome=kind==='ollie'?(spliffActive(this)?'land':ollieOutcome(this.options.rider,this.options.board)):canTrickNow(this,kind)&&!r.holding?'land':null;
+  const outcome=kind==='ollie'?(spliffActive(this)||inCanopy(this)?'land':ollieOutcome(this.options.rider,this.options.board)):canTrickNow(this,kind)&&!r.holding?'land':null;
   if(!outcome)return false;
   if(r.height>0||r.up>0){
    // A deliberate input just before touchdown is remembered, never an input from mid-flight.
@@ -39,7 +40,9 @@ export class Ride {
    return false;
   }
   r.airY=null;r.up={LONGBOARD:2.15,HANDMEDOWN:2.25,CRUISER:2.55,STREET:2.75}[this.options.board];r.trick=kind;r.trickStart=this.time;r.trickDuration=flightTimeRemaining(this,0,r.up);r.manual=false;r.pushStart=null;r.airStarted=this.time;r.airSource='ollie';r.ollieMustBail=outcome==='bail';r.bufferedTrick=null;
-  if(!r.ollieMustBail)this.addTrick(kind);return true;
+  if(!r.ollieMustBail)this.addTrick(kind);
+  // In a Hotbox each jump blows the rings still to catch out ahead of the rider.
+  if(hotbox(this))layHotboxRings(this);return true;
  }
  performTrick(kind){
   const r=this.rider;const trip=spliffActive(this);if(this.gateExit||r.grind||(r.trick==='secret-backflip'&&this.time-r.trickStart<r.trickDuration))return false;if(!['kickflip','shoveit'].includes(kind)||!['riding','coasting'].includes(this.phase)||!canTrickNow(this,kind)||r.holding||r.ollieMustBail)return false;
@@ -63,12 +66,13 @@ export class Ride {
   const complete=sequence.hard||!sequence.getup||(r.recoverStart!=null&&this.time-r.recoverStart>=sequence.recoveryDuration);
   if(complete){r.vx=r.vz=b.vx=b.vz=0;r.fallLift=r.fallUp=0;this.phase='ended';}
  }else if(this.reviewLegacy&&fall.recoveryReady&&Math.hypot(r.vx,r.vz)<.15&&Math.hypot(b.vx,b.vz)<.15){r.vx=r.vz=0;this.phase='ended';}return;}
+ stepCanopy(this,dt);
  if(stepGrind(this,input,dt)){this.stats.maxStep=Math.max(this.stats.maxStep,Math.hypot(r.x-oldX,r.z-oldZ));this.stats.maxSpeed=Math.max(this.stats.maxSpeed,Math.hypot(r.vx,r.vz));carCollision(this,r,{x:oldX,z:oldZ,heading:oldHeading},previousCar,false,dt);return;}
  if(r.bufferedTrick&&r.height===0&&r.up<=0){const queued=r.bufferedTrick;r.bufferedTrick=null;if(queued.until>=this.time)this.ollie(queued.kind);}
  if(r.trick&&r.height===0&&r.up<=0&&this.time-r.trickStart>r.trickDuration+.15)r.trick=null;
  const b=BOARDS[this.options.board],feel=BOARD_FEEL[this.options.board],cfg=RIDERS[this.options.rider],steer=clamp(input.steer||0,-1,1),crouch=!!input.crouch;
  const wasManual=r.manual;r.manual=canTrickNow(this,'manual')&&!!input.manual&&!r.holding&&r.height===0&&r.up<=0&&sp>1;if(r.manual&&!wasManual)this.addTrick('manual');if(r.manual&&this.combo){this.combo.base+=25*dt;this.combo.landedAt=null;}else if(wasManual&&this.combo)this.combo.landedAt=this.time;
- if(this.combo?.landedAt!=null&&this.time-this.combo.landedAt>.5&&!tripHolds(this)){const value=Math.round(this.combo.base)*this.combo.multiplier;this.score+=value;this.lastCombo={...this.combo,value,time:this.time};this.combo=null;}
+ if(this.combo?.landedAt!=null&&this.time-this.combo.landedAt>.5&&!tripHolds(this)&&!seshHolds(this)){const value=Math.round(this.combo.base)*this.combo.multiplier;this.score+=value;this.lastCombo={...this.combo,value,time:this.time};this.combo=null;}
  const towAngle=Math.atan2(c.hz-r.z,c.hx-r.x),velAngle=sp>.25?Math.atan2(r.vz,r.vx):r.heading;
  const novice=this.options.rider==='DOG'?mix(1,.64,clamp((sp-5)/5,0,1)):1;
  // The trucks follow the board's momentum; the rope pulls the body but

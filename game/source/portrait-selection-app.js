@@ -79,7 +79,7 @@ function discoveryChime(){if(!sound.enabled||!sound.ctx||document.hidden)return;
 const canopyRoute=new CanopyRoute(null,{
  found:sound.albums.available('secret-mixtape'),
  onSwap:()=>{if(!view||!sim)return;view.camPos=null;view.camHeading=sim.rider.heading;view.freeRideView={blend:sim.rider.holding?0:1,heading:sim.rider.heading};motion.reset(sim);keys.clear();gesture.reset();},
- onReward:()=>{sound.albums.discoverSecretMixtape();canopyNotice.textContent='SECRET MIXTAPE FOUND';canopyNoticeTime=4;discoveryChime();},
+ onReward:()=>{sound.albums.discoverSecretMixtape();canopyNotice.textContent='SECRET MIXTAPE FOUND';canopyNoticeTime=4;discoveryChime();if(sound.enabled&&!document.hidden)sound.room?.cd();},
  onEvent:key=>{const sample={plank:'wood',can:'metal',lumber:'wood',starter:'load',barrier:'scrape'}[key];if(sample)sound.shot(sample,key==='starter'?.065:.13,key==='barrier'?.65:1,0,1);}
 });
 
