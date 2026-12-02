@@ -1,0 +1,5 @@
+/* Build 184 Secret Spliff: three extra hits beside the gravity line. */
+#secretSpliffHud .spliff-hits{display:flex;gap:5px;margin-top:3px}
+#secretSpliffHud .spliff-hits[hidden]{display:none}
+#secretSpliffHud .spliff-hits span{width:7px;height:7px;border-radius:50%;background:#ffb35c;box-shadow:0 0 6px 1px #ff8a2a99;transition:opacity .25s,box-shadow .25s}
+#secretSpliffHud .spliff-hits span.used{opacity:.22;box-shadow:none}

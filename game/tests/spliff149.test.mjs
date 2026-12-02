@@ -7,26 +7,27 @@ const target={x:0,z:0,y:0};let count=0;
 for(const rider of Object.keys(RIDERS).filter(r=>r!=='BOSS'))for(const board of Object.keys(BOARDS)){
  const s=new Ride({rider,board,start:500});s.release();s.hazards={skateHeight:()=>0};Object.assign(s.rider,{x:0,z:0,vx:2,vz:0,heading:0});
  assert(collectSecretSpliff(s,target));assert.equal(riderGravity(s),0);assert.equal(s.rider.ollieMustBail,false);assert.equal(s.rider.trick,'secret-backflip');assert(s.rider.up>0);assert(Math.abs(s.rider.vx-4.5)<1e-9);assert(Math.abs(s.rider.vz)<1e-9);assert(!collectSecretSpliff(s,target));
- assert(Number.isFinite(flightTimeRemaining(s)));assert(flightTimeRemaining(s)>7&&flightTimeRemaining(s)<7.3);assert(!s.performTrick("kickflip"));
+ assert(Number.isFinite(flightTimeRemaining(s)));assert(flightTimeRemaining(s)>7.2&&flightTimeRemaining(s)<7.6);assert(!s.performTrick("kickflip"));
  let apex=0,landed=false;for(let i=0;i<1200;i++){s.time+=1/120;const hit=stepFlight(s,{x:0,z:0},1/120);apex=Math.max(apex,s.rider.height);if(hit){landed=true;break;}}
  assert(apex>7.5&&apex<7.9);assert(landed);assert.equal(s.score,0);
- s.time=30;assert.equal(riderGravity(s),9.81);assert(!collectSecretSpliff(s,target));count++;
+ s.time=35;assert.equal(riderGravity(s),9.81);assert(!collectSecretSpliff(s,target));count++;
 }
 const denied=new Ride();denied.rider.x=20;denied.rider.z=0;assert(!collectSecretSpliff(denied,target));denied.rider.x=0;denied.phase='crashed';assert(!collectSecretSpliff(denied,target));denied.phase='coasting';denied.rider.height=4;assert(!collectSecretSpliff(denied,target));
-console.log(`PASS ${count} rider/board pickup launches, zero-to-normal gravity flight, exact 30s expiry, no repeat pickup and distance/height/phase gates.`);
+console.log(`PASS ${count} rider/board pickup launches, zero-gravity launch, exact 35s expiry, no repeat pickup and distance/height/phase gates.`);
 
-for(const age of [0,1,15,29.999,30,31]){const sim={time:age,secretSpliffAt:0,secretSpliffUntil:30,rider:{height:1,up:0}};assert(Math.abs(riderGravity(sim)-9.81*Math.min(age/30,1))<1e-9);assert(Number.isFinite(flightTimeRemaining(sim)));}
+// Build 184 curve: the original climb to 15% by 4.5s, a hold to 15s, normal again by 35s.
+for(const [age,share] of [[0,0],[1,1/30],[4.5,.15],[10,.15],[15,.15],[25,.575],[34.999,.15+.85*19.999/20],[35,1],[36,1]]){const sim={time:age,secretSpliffAt:0,secretSpliffUntil:35,rider:{height:1,up:0}};assert(Math.abs(riderGravity(sim)-9.81*share)<1e-6,`gravity at ${age}s`);assert(Number.isFinite(flightTimeRemaining(sim)));}
 
 // Predict flight across the gravity ramp and its exact normal-gravity boundary.
-for(const age of [0,12,29.8,30,31]){
- const s={time:age,secretSpliffAt:0,secretSpliffUntil:30,rider:{x:0,z:0,height:.5,airY:.5,up:2},hazards:{skateHeight:()=>0}};
+for(const age of [0,4.4,12,14.9,29.8,34.8,35,36]){
+ const s={time:age,secretSpliffAt:0,secretSpliffUntil:35,rider:{x:0,z:0,height:.5,airY:.5,up:2},hazards:{skateHeight:()=>0}};
  const prediction=flightTimeRemaining(s);let elapsed=0;
  while(elapsed<10){const dt=1/600;s.time+=dt;elapsed+=dt;if(stepFlight(s,{x:0,z:0},dt))break;}
  assert(Math.abs(elapsed-prediction)<.015,`flight prediction at ${age}s`);
 }
 
-const glow={time:0,secretSpliffAt:0,secretSpliffUntil:30};
-assert.equal(secretGlow(glow),0);glow.time=1.1;assert(secretGlow(glow)>.95);assert.equal(secretGlow(glow,true),0);glow.time=15;assert(secretGlow(glow)>.5&&secretGlow(glow)<.65);glow.time=30;assert.equal(secretGlow(glow),0);
+const glow={time:0,secretSpliffAt:0,secretSpliffUntil:35};
+assert.equal(secretGlow(glow),0);glow.time=1.1;assert(secretGlow(glow)>.95);assert.equal(secretGlow(glow,true),0);glow.time=15;assert(secretGlow(glow)>.85&&secretGlow(glow)<.9);glow.time=30;assert(secretGlow(glow)>.25&&secretGlow(glow)<.35);glow.time=35;assert.equal(secretGlow(glow),0);
 for(const speed of [0,2,6,12]){const s=new Ride({rider:'SALLY',board:'STREET'});s.release();s.hazards={skateHeight:()=>0};Object.assign(s.rider,{x:0,z:0,vx:0,vz:speed,heading:Math.PI/2});collectSecretSpliff(s,target);assert(s.rider.vz>=4.5);assert(Math.abs(s.rider.vx)<1e-8);assert(s.rider.up>=2.8&&s.rider.up<=4.2);}
 
 // Wheel drag and ground wobble must not depend on terrain beneath a flying rider.

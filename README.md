@@ -8,7 +8,7 @@ and keeps up better at speed, so the rider is bigger and lower in the frame.
 The first time out, one line suggests letting go of the rope, then one line
 suggests pushing; after that they never show again. Wipeout and Run complete
 show each rider's best evening total, kept on the device. The spoiler prompt
-before How to ride reads better.
+before How to ride reads better. And something hidden got a lot more fun.
 
 [Release notes](RELEASE-184.txt)
 

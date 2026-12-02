@@ -1,4 +1,4 @@
-import {canTrick} from '../trick-rules.js';
+import {canTrickNow} from '../secret-trip184.mjs';
 
 // THPS4's inspected Grind/OffRail scripts establish entry -> balance range ->
 // airborne exit, distinct grind/slide scoring, and an extreme-balance bail.
@@ -32,7 +32,7 @@ function support(sim,p){
  * Only the current horizontal position can snap, within the authored capture radius (30 cm on curbs, 42 cm on the lumber ledge). */
 export function tryGrind(sim,old={},input={},dt=1/120){
  const r=sim.rider;
- if(r.grind||sim.phase!=='coasting'||r.holding||!input.grind||!canTrick(sim.options.rider,sim.options.board,'grind')||r.ollieMustBail||sim.time<(r.grindCooldownUntil??0))return false;
+ if(r.grind||sim.phase!=='coasting'||r.holding||!input.grind||!canTrickNow(sim,'grind')||r.ollieMustBail||sim.time<(r.grindCooldownUntil??0))return false;
  if(!(dt>0&&Number.isFinite(dt))||!Number.isFinite(r.up)||r.up>0)return false;
  const ground=floor(sim,r.x,r.z),y=Number.isFinite(r.airY)?r.airY:floor(sim,old.x??r.x,old.z??r.z)+Math.max(0,r.height||0);
  // A finite airY can survive a state change. Actual clearance is required;
@@ -74,7 +74,7 @@ export function tryGrind(sim,old={},input={},dt=1/120){
  * against the visible lean. Reversing travel mirrors entry offset and bias. */
 export function stepGrind(sim,input={},dt=1/120){
  const r=sim.rider,g=r.grind;if(!g)return false;
- if(sim.phase!=='coasting'||r.holding||!canTrick(sim.options.rider,sim.options.board,'grind')){r.grind=null;return false;}
+ if(sim.phase!=='coasting'||r.holding||!canTrickNow(sim,'grind')){r.grind=null;return false;}
  const rail=railFor(sim,g.railId);if(!rail){exitGrind(sim);return true;}
  if(!(dt>0&&Number.isFinite(dt)))return true;
  const before=sample(rail,g.s);if(!before){exitGrind(sim);return true;}
