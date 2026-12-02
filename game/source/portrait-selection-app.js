@@ -1,5 +1,11 @@
 import {ensureRider,riderLoaded,prefetchRider} from './baked131/runtime.js';
 import {IllustrationFinish} from './illustration.js';
+import {compileGradually,compileStats} from './gradual-compile.js';
+import {freezeStillScenery} from './still-scenery.js';
+import {SmallDetail} from './small-detail.js';
+import {AdaptiveResolution} from './adaptive-resolution.js';
+import {slicer,uploadTextures} from './loading-slices.js';
+import {graphics} from './graphics-profile.js';
 import {createOutro} from './outro182/outro.js';
 import {DarkLaps,nightLevel,FULL_NIGHT} from './outro182/dark-laps.mjs';
 import {CanopyRoute} from './canopy179/route.mjs';
@@ -45,6 +51,12 @@ let ready=false,launchRemaining=0,impactHold=false,impactHeld=false,impactEdge='
 let view,sim,active=false,paused=false,last=0,accumulator=0,selection={stance:'GOOFY',rider:'DOG',board:'LONGBOARD',rope:.45,pace:1,seed:8,start:-10},hintUntil=0,lastLap=0,finishedShown=false;
 const trickReview=location.hostname==='127.0.0.1'&&new URLSearchParams(location.search).has('trick-review');
 const replay=new URLSearchParams(location.search).has('replay');const dev=new URLSearchParams(location.search).has('debug');$('debug').hidden=!dev;
+// Build 183: loading progress, and short pauses between the heavy loading steps,
+// so the page (and on a phone, the whole browser) keeps drawing and responding
+// instead of freezing until the game is ready.
+let bootShown=0;
+function bootProgress(f){bootShown=Math.max(bootShown,Math.min(1,f));document.getElementById('boot-progress')?.style.setProperty('--progress',bootShown.toFixed(3));}
+const breathe=f=>{if(f!=null)bootProgress(f);return new Promise(resolve=>{requestAnimationFrame(()=>setTimeout(resolve,0));setTimeout(resolve,50);});};
 function showScene(){document.documentElement.classList.remove('boot-loading');$('boot-screen')?.setAttribute('hidden','');root.inert=false;root.setAttribute('aria-busy','false');}
 // The first reveal goes through the intro (intro182/intro.js): it finishes, then
 // carries its logo up into the selection screen. Later loading cards just lift.
@@ -87,31 +99,39 @@ function syncChoice(kind,choices,label){const i=choices.indexOf(selection[kind])
 // scene with the target it is really drawn into bound. Otherwise loading
 // compiles programs nothing uses, and the first frame stalls compiling every
 // material again, one at a time.
-async function compileFor(target,scene,camera,lights=null){const r=view.renderer;if(!r.compileAsync)return;const previous=r.getRenderTarget();r.setRenderTarget(target);let compiled;try{compiled=r.compileAsync(scene,camera,lights);}finally{r.setRenderTarget(previous);}await compiled;}
+//
+// Programs are prepared a few at a time (gradual-compile.js), so the GPU is never
+// handed the whole scene at once. compileSpan maps a compile's own progress onto
+// the loading bar.
+let compileSpan=null;
+async function compileFor(target,scene,camera,lights=null){const r=view.renderer;if(!r.compile)return;const span=compileSpan;await compileGradually(r,scene,camera,lights,{renderTarget:target,onProgress:span?f=>bootProgress(span[0]+(span[1]-span[0])*f):null});}
 // Compile the selected riding meshes while the loading screen is still present.
 // The selection stage hides these meshes, so menu-only compilation misses them.
 async function warmSelectedRide(){
  view.human.releaseInactiveRiders();view.finish??=new IllustrationFinish(view.renderer);
  const riderVisible=view.rider.visible,boardVisible=view.board.visible;
  view.rider.visible=true;view.board.visible=true;
- // Starting a ride adapts the crew seated in the car, the rider and the board to
- // the world look (start() refreshes the whole scene). The look freezes each
- // material's shader key when it adapts it, so adapt them before compiling:
- // otherwise the riding and wipeout programs compiled here go unused and the
- // first ride frame and first wipeout compile their own (Build 183).
- for(const root of [view.carBody,view.rider,view.board])if(root)view.consoleWorldLook?.refresh(root);
- await compileFor(view.finish.target,view.scene,view.camera);
+ // Starting a ride adapts the whole scene to the world look (start() refreshes
+ // everything). The look freezes each material's shader key when it adapts it,
+ // so adapt the scene before compiling: otherwise the riding and wipeout programs
+ // compiled here go unused, and the first ride frame and first wipeout compile
+ // their own. The whole scene, not just the car, rider and board: the pre-ride
+ // gathering and a few later additions were missed by the boot-time pass and
+ // compiled on the first ride frame (Build 183).
+ view.consoleWorldLook?.refresh();
+ await compileFor(view.finish.target,view.scene,view.camera);bootProgress(.3);
  view.draw(sim,0,{},false);
  view.consoleWorldLook?.refresh(view.carBody);
- await warmCrash(view,compileFor);
- await view.memoryShadows.warmCasters([view.car],compileFor);
+ await warmCrash(view,compileFor);bootProgress(.6);
+ await view.memoryShadows.warmCasters([view.car],compileFor);bootProgress(.75);
  await compileFor(view.finish.target,view.scene,view.camera);
- await compileFor(view.memoryShadows.target,view.memoryShadows.scene,view.memoryShadows.camera);
+ await compileFor(view.memoryShadows.target,view.memoryShadows.scene,view.memoryShadows.camera);bootProgress(.9);
  view.rider.visible=riderVisible;view.board.visible=boardVisible;
  view.camPos=null;view.draw(sim,0,{},true);
 }
 function warmSelectionChange(){
  ready=false;$('start').disabled=true;root.inert=true;root.setAttribute('aria-busy','true');
+ bootShown=0;bootProgress(.05);
  document.documentElement.classList.add('boot-loading');$('boot-screen')?.removeAttribute('hidden');
  // Yield so the loading indicator is painted before geometry preparation.
  requestAnimationFrame(()=>warmSelectedRide().then(()=>{ready=true;revealScene();$('start').disabled=selection.rider==='SPRAD';}).catch(fail));
@@ -124,7 +144,10 @@ function updateSelection(){$('start').disabled=!ready||selection.rider==='SPRAD'
 
 $('rope').oninput=e=>{selection.rope=Number(e.target.value)/100;updateSelection();};
 $('pace').oninput=e=>{selection.pace=Number(e.target.value)/100;updateSelection();};
-function start(options={}){if(!view||!ready||selection.rider==='SPRAD')return;launchRemaining=active?0:1.05;selection.seed++;view.skating=null;view.riderFall=null;sim=canopyRoute.attach(view.hazards.attach(eveningScores.bind(new Ride({...selection,...options}))));view.setSelection(selection);view.consoleWorldLook?.refresh();view.camPos=null;view.camHeading=sim.car.heading;active=true;paused=false;finishedShown=false;accumulator=0;lastLap=0;gesture.reset();root.classList.add('playing');$('toolbar').hidden=false;$('panel').hidden=true;$('instructions').hidden=true;$('lapMessage').textContent='';$('scene').focus();sound.start(true);$('hint').textContent='';}
+// The rider and board always come from the selection, which is what the view
+// shows (Build 183): a rider passed here alone made the ride Black while the
+// screen still showed Dog's body. Choose them first; start() only takes extras.
+function start(options={}){if(!view||!ready||selection.rider==='SPRAD')return;const {rider,board,...extra}=options;if((rider&&rider!==selection.rider)||(board&&board!==selection.board))console.warn('start(): rider and board come from the selection; choose them before starting');launchRemaining=active?0:1.05;selection.seed++;view.skating=null;view.riderFall=null;sim=canopyRoute.attach(view.hazards.attach(eveningScores.bind(new Ride({...selection,...extra}))));view.setSelection(selection);view.consoleWorldLook?.refresh();view.camPos=null;view.camHeading=sim.car.heading;active=true;paused=false;finishedShown=false;accumulator=0;lastLap=0;gesture.reset();root.classList.add('playing');$('toolbar').hidden=false;$('panel').hidden=true;$('instructions').hidden=true;$('lapMessage').textContent='';$('scene').focus();sound.start(true);$('hint').textContent='';}
 $('start').onclick=()=>start();
 const scoreDisplay=createScoreHud(root),scoreHud=scoreDisplay.scoreHud;
 // Build 182 outro reel (outro182/). Riding out through the gates in free ride
@@ -161,15 +184,15 @@ window.addEventListener('blur',()=>{keys.clear();touch.clear();gesture.reset();}
 window.addEventListener('resize',()=>{keys.clear();touch.clear();gesture.reset();view?.resize();});
 $('lab').onclick=()=>start({start:CUL_START-45});$('stress').onclick=()=>start({start:CUL_START-60,speedFactor:1.7});
 function debug(){if(!dev)return;const ctx=$('map').getContext('2d'),sx=p=>(p.x+175)*1.12,sz=p=>(p.z+55)*1.12;ctx.fillStyle='#152332';ctx.fillRect(0,0,340,390);const trace=(ps,close)=>{ctx.beginPath();ps.forEach((p,i)=>i?ctx.lineTo(sx(p),sz(p)):ctx.moveTo(sx(p),sz(p)));if(close)ctx.closePath();};ctx.lineWidth=ROAD_HALF*2*1.12;ctx.strokeStyle='#818c90';trace(roadPoints,true);ctx.stroke();ctx.fillStyle='#818c90';trace(throatPolygon,true);ctx.fill();ctx.beginPath();ctx.arc(sx(bulb),sz(bulb),bulb.r*1.12,0,7);ctx.fill();ctx.strokeStyle='#cdb279';ctx.lineWidth=1;trace(route,true);ctx.stroke();for(const [p,color]of [[sim.car,'#fc7954'],[sim.rider,'#faf3d9']]){ctx.fillStyle=color;ctx.beginPath();ctx.arc(sx(p),sz(p),3,0,7);ctx.fill();}$('telemetry').textContent=`${sim.phase} Ã‚ /  ${sim.driver} driving\nlap ${sim.laps+1} Ã‚ /  ${sim.car.speed.toFixed(2)} m/s\nrope ${sim.rope.toFixed(2)} m Ã‚ /  pull ${sim.rider.tension.toFixed(2)} m/sÃ‚Â²\nwobble ${sim.rider.wobble.toFixed(2)} Ã‚ /  ${view.renderer.info.render.calls} draws`;}
-function frame(t){if(!ready){last=t;requestAnimationFrame(frame);return;}try{if(trickReview&&active&&sim.phase==='riding'&&sim.time-(sim.rider.trickStart??-5)>3)sim.ollie();profiler?.begin(t,active&&!paused?sim.phase:'inactive');const elapsed=last?(t-last)/1000:0;const dt=Math.min(elapsed,.1);const launching=launchRemaining>0;if(active&&!document.hidden)launchRemaining=Math.max(0,launchRemaining-dt);canopyRoute.advance(active&&!paused&&!document.hidden?dt:0,sim);if(canopyNoticeTime>0&&!paused)canopyNoticeTime-=dt;canopyNotice.style.opacity=active&&canopyNoticeTime>0?String(Math.min(1,canopyNoticeTime)):"0";canopyFade.style.opacity=active&&!paused?String(canopyRoute.fade(sim)):"0";evening.advance(elapsed,active&&!paused&&!canopyRoute.busy&&!launching&&!document.hidden&&!['ended','regroup'].includes(sim.phase));last=t;gesture.tick(t);const input={...gesture.state};if(keys.has('arrowleft')||keys.has('a')||touch.has('left'))input.steer=-.7;if(keys.has('arrowright')||keys.has('d')||touch.has('right'))input.steer=.7;if(keys.has(' ')||touch.has('jump'))input.crouch=true;input.push=!!input.push||keys.has('w');input.brake=!!input.brake||keys.has('s');input.manual=false;input.grind=gesture.secondary!=null||keys.has('g')||keys.has('b');input.boardslide=keys.has('b')||(gesture.secondary!=null&&Math.abs(input.steer)>.35);if(['crashed','ended'].includes(sim.phase))gesture.reset();if(replay){input.steer=Math.sin(sim.time*.6)*.18;input.crouch=false;}if(dynamicsScenario){input.steer=sim.time>.30&&sim.time<1.05?(dynamicsScenario==='slide'?.9:dynamicsScenario==='slide-right'?-.9:0):0;input.crouch=false;}
+function frame(t){if(!ready){last=t;requestAnimationFrame(frame);return;}try{const busyFrom=performance.now();if(trickReview&&active&&sim.phase==='riding'&&sim.time-(sim.rider.trickStart??-5)>3)sim.ollie();profiler?.begin(t,active&&!paused?sim.phase:'inactive');const elapsed=last?(t-last)/1000:0;const dt=Math.min(elapsed,.1);const launching=launchRemaining>0;if(active&&!document.hidden)launchRemaining=Math.max(0,launchRemaining-dt);canopyRoute.advance(active&&!paused&&!document.hidden?dt:0,sim);if(canopyNoticeTime>0&&!paused)canopyNoticeTime-=dt;canopyNotice.style.opacity=active&&canopyNoticeTime>0?String(Math.min(1,canopyNoticeTime)):"0";canopyFade.style.opacity=active&&!paused?String(canopyRoute.fade(sim)):"0";evening.advance(elapsed,active&&!paused&&!canopyRoute.busy&&!launching&&!document.hidden&&!['ended','regroup'].includes(sim.phase));last=t;gesture.tick(t);const input={...gesture.state};if(keys.has('arrowleft')||keys.has('a')||touch.has('left'))input.steer=-.7;if(keys.has('arrowright')||keys.has('d')||touch.has('right'))input.steer=.7;if(keys.has(' ')||touch.has('jump'))input.crouch=true;input.push=!!input.push||keys.has('w');input.brake=!!input.brake||keys.has('s');input.manual=false;input.grind=gesture.secondary!=null||keys.has('g')||keys.has('b');input.boardslide=keys.has('b')||(gesture.secondary!=null&&Math.abs(input.steer)>.35);if(['crashed','ended'].includes(sim.phase))gesture.reset();if(replay){input.steer=Math.sin(sim.time*.6)*.18;input.crouch=false;}if(dynamicsScenario){input.steer=sim.time>.30&&sim.time<1.05?(dynamicsScenario==='slide'?.9:dynamicsScenario==='slide-right'?-.9:0):0;input.crouch=false;}
  if(active&&!paused&&!canopyRoute.busy&&!launching&&!document.hidden){accumulator+=dt;while(accumulator>=STEP&&!canopyRoute.busy){if(replay)input.steer=Math.sin(sim.time*.6)*.18;if(dynamicsScenario)input.steer=sim.time>.30&&sim.time<1.05?(dynamicsScenario==='slide'?.9:dynamicsScenario==='slide-right'?-.9:0):0;if(dynamicsScenario==='release'&&sim.time>=.8&&sim.rider.holding)sim.release();const oldCanopyPoint={x:sim.rider.x,z:sim.rider.z};motion.step(sim,input);canopyRoute.afterStep(sim,oldCanopyPoint,STEP);accumulator-=STEP;if(canopyRoute.busy)accumulator=0;}if(sim.laps>lastLap){lastLap=sim.laps;$('lapMessage').textContent='AROUND AGAIN';setTimeout(()=>{$('lapMessage').textContent='';},3500);}if(['ended','regroup'].includes(sim.phase)&&!finishedShown){finishedShown=true;if(sim.gateExit&&sim.phase==='regroup')rollOutro(()=>{paused=false;last=0;accumulator=0;showPanel(sim.phase);});else showPanel(sim.phase);}
  if(!nightEnded&&!finishedShown&&darkLaps.update(sim,nightLevel(evening)>=FULL_NIGHT)){nightEnded=true;paused=true;keys.clear();touch.clear();gesture.reset();$('hint').textContent='';showCanopyPanel();}}
  if(impactHold&&!impactHeld&&active){const e=['load','brake','release','speed'].includes(dynamicsScenario)?{time:dynamicsScenario==='load'?5.39:dynamicsScenario==='release'?1.09:dynamicsScenario==='speed'?1.89:1.64}:dynamicsScenario?(dynamicsScenario==='takeup'?sim.rider.towCatchEvent:sim.rider.gripCatchEvent):sim.rider.rideLanding??sim.hazardEvents?.find(e=>e.kind==='PATCH'&&(e.edge??'entry')===impactEdge);if(e&&sim.time-e.time>=.11){paused=true;impactHeld=true;document.getElementById('responsePause').textContent='Resume';}}
- updateTrickHud();profiler?.simulated();if(t>hintUntil)$('hint').textContent='';view.evening=evening;if(!outro.covering)view.draw(motion.sample(sim,active&&!paused&&!canopyRoute.busy?accumulator/STEP:1),dt,input,!active);profiler?.drawn();if(outro.playing)sound.title(evening.seconds);else sound.update(sim,active&&!paused&&!canopyRoute.busy&&!document.hidden,view,!active&&ready&&!document.hidden);profiler?.end(active,paused,sim.phase,sim);if(dev)debug();requestAnimationFrame(frame);}catch(e){fail(e);}}
+ updateTrickHud();profiler?.simulated();if(t>hintUntil)$('hint').textContent='';view.evening=evening;if(!outro.covering)view.draw(motion.sample(sim,active&&!paused&&!canopyRoute.busy?accumulator/STEP:1),dt,input,!active);profiler?.drawn();if(outro.playing)sound.title(evening.seconds);else sound.update(sim,active&&!paused&&!canopyRoute.busy&&!document.hidden,view,!active&&ready&&!document.hidden);profiler?.end(active,paused,sim.phase,sim);if(dev)debug();view.adaptive?.frame(active&&!paused&&!document.hidden&&sim.phase==='riding'?elapsed*1000:0,performance.now()-busyFrom);requestAnimationFrame(frame);}catch(e){fail(e);}}
 try{const importStart=performance.now();const shownRider=trickReview?'BLACK':replay?'SALLY':RIDERS[selection.rider]?selection.rider:'DOG';
  // The rider model is always built as Dog first (other riders' push rigs borrow
  // Dog's trouser weights), then switched to the chosen rider. Fetch only those two.
- const firstRidersReady=Promise.all([...new Set(['DOG',shownRider])].map(ensureRider));const {View}=await import('./portrait-selection-view.js');await firstRidersReady;profiler?.stage('moduleReadyMs',performance.now());const buildStart=performance.now();view=new View(canvas);installGround(view);finishPavement(view);installWorldLook(view);installSiteDetails(view);view.consoleWorldLook.refresh();shareStaticVertices(view);installRideable(view);installSkateArea(view);installSurfaceWear(view);installSpotArt(view);installGrindRails(view);installScrapGrind(view);installWorld145(view);installEnvironment157(view);installWoodland159(view);installWorldArt159(view);installSecretSpliff(view);installSecretGold(view);installSecondHandSky(view);canopyRoute.trackHazards=view.hazards;installCanopyArt(view,canopyRoute);view.consoleWorldLook.refresh();
+ const firstRidersReady=Promise.all([...new Set(['DOG',shownRider])].map(ensureRider));const {View,prepareTerrain}=await import('./portrait-selection-view.js');await firstRidersReady;profiler?.stage('moduleReadyMs',performance.now());await breathe(.04);const buildStart=performance.now();await prepareTerrain(slicer());view=new View(canvas);{const steps=view.buildSteps.splice(0);for(let k=0;k<steps.length;k++){await breathe(.05+.15*k/steps.length);await steps[k]();}}await breathe(.2);await installGround(view);await breathe(.24);finishPavement(view);installWorldLook(view);await breathe(.27);installSiteDetails(view);view.consoleWorldLook.refresh();await breathe(.3);await shareStaticVertices(view,slicer());installRideable(view);installSkateArea(view);await breathe(.32);installSurfaceWear(view);installSpotArt(view);installGrindRails(view);installScrapGrind(view);await breathe(.34);installWorld145(view);await breathe(.36);installEnvironment157(view);await breathe(.38);installWoodland159(view);await breathe(.4);await installWorldArt159(view,()=>breathe());await breathe(.43);installSecretSpliff(view);installSecretGold(view);installSecondHandSky(view);canopyRoute.trackHazards=view.hazards;installCanopyArt(view,canopyRoute);view.consoleWorldLook.refresh();await breathe(.45);
  // three.js draws each transparent double-sided material twice per frame (back
  // faces, then front faces), flipping the material and looking its program up
  // again for every pass, and it compiles those one-sided programs on the spot
@@ -182,7 +205,15 @@ if(location.hostname==='127.0.0.1'&&new URLSearchParams(location.search).has('ve
 
  // Establish the actual selected meshes, shadow casters and finishing material
  // before compiling, so their first use during riding does not compile shaders.
- const warmStart=performance.now();view.scene.updateMatrixWorld(true);view.finish??=new IllustrationFinish(view.renderer);await compileFor(view.finish.target,view.scene,view.camera);view.draw(sim,0,{},true);await compileFor(view.memoryShadows.target,view.memoryShadows.scene,view.memoryShadows.camera);await compileFor(null,view.finish.scene,view.finish.camera);profiler?.stage('warmupMs',performance.now()-warmStart);await warmSelectedRide();profiler?.stage('firstPreviewMs',performance.now());await new Promise(requestAnimationFrame);view.draw(sim,0,{},true);await warmNeighborhood(view,sim);view.draw(sim,0,{},true);profiler?.ready(view);ready=true;revealScene();setTimeout(async()=>{outro.prepare();for(const name of Object.keys(RIDERS))await prefetchRider(name)?.catch(()=>{});},1500);sound.start(false,false);$('start').disabled=selection.rider==='SPRAD';if(trickReview){start({rider:'BLACK',board:'STREET',rope:.45,pace:.8,seed:52});}else if(replay){start({rider:'SALLY',board:'LONGBOARD',rope:.26,pace:1.2,seed:52});}installImpactReview();installCrewReview();if(new URLSearchParams(location.search).has('motion'))installFallLab({view,start:()=>{start({start:40});launchRemaining=0;motion.reset(sim);},getSim:()=>sim,pause:v=>paused=v,reset:()=>motion.reset(sim)});clearInterval(titleMix);requestAnimationFrame(frame);}catch(e){fail(e);}
+ const warmStart=performance.now();view.scene.updateMatrixWorld(true);view.finish??=new IllustrationFinish(view.renderer);compileSpan=[.45,.85];await compileFor(view.finish.target,view.scene,view.camera);compileSpan=null;await uploadTextures(view.renderer,view.scene);await breathe(.86);view.draw(sim,0,{},true);await breathe(.87);await compileFor(view.memoryShadows.target,view.memoryShadows.scene,view.memoryShadows.camera);await compileFor(null,view.finish.scene,view.finish.camera);profiler?.stage('warmupMs',performance.now()-warmStart);await breathe(.88);await warmSelectedRide();profiler?.stage('firstPreviewMs',performance.now());await breathe(.94);view.draw(sim,0,{},true);await warmNeighborhood(view,sim);view.consoleWorldLook?.refresh();await compileFor(view.finish.target,view.scene,view.camera);bootProgress(1);view.draw(sim,0,{},true);
+ // Build 183: the still world stops recomputing its matrices every frame (thaws itself if anything in it moves).
+ const stillScenery=freezeStillScenery(view.scene,[view.sky,view.carShade,view.car,view.rider,view.rope,view.handle,view.board,view.staging,view.secretSpliffMesh,view.boardShade,view.towTube,view.towShade,...view.scene.children.filter(o=>o.name==='Sprad smoke puff')]);
+ view.smallDetail=new SmallDetail(stillScenery,graphics.minPixels);
+ // Phones lower their drawing resolution while the GPU sets the pace, and raise
+ // it again when it has room (adaptive-resolution.js). A quality chosen in the
+ // address (?quality=) is kept exactly as asked (Build 183).
+ if(graphics.name==='mobile'&&!new URLSearchParams(location.search).has('quality'))view.adaptive=new AdaptiveResolution(view,{max:Math.min(devicePixelRatio,graphics.pixelRatio)});
+ profiler?.ready(view);if(window.verify95){window.verify95.compileStats=compileStats;window.verify95.stillScenery=stillScenery;}ready=true;revealScene();setTimeout(async()=>{outro.prepare();for(const name of Object.keys(RIDERS))await prefetchRider(name)?.catch(()=>{});},1500);sound.start(false,false);$('start').disabled=selection.rider==='SPRAD';if(trickReview){start({rider:'BLACK',board:'STREET',rope:.45,pace:.8,seed:52});}else if(replay){start({rider:'SALLY',board:'LONGBOARD',rope:.26,pace:1.2,seed:52});}installImpactReview();installCrewReview();if(new URLSearchParams(location.search).has('motion'))installFallLab({view,start:()=>{start({start:40});launchRemaining=0;motion.reset(sim);},getSim:()=>sim,pause:v=>paused=v,reset:()=>motion.reset(sim)});clearInterval(titleMix);requestAnimationFrame(frame);}catch(e){fail(e);}
 
 if(location.hostname==='127.0.0.1'&&new URLSearchParams(location.search).has('wipeout-review')){const b=document.createElement('button');b.textContent='Test wipeout';b.style.cssText='position:fixed;top:12px;right:12px;z-index:9999';b.onclick=()=>{if(active&&sim?.phase==='riding')sim.crash('WIPEOUT REVIEW');};document.body.append(b);}
 

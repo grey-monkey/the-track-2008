@@ -11,7 +11,9 @@ function split(poly,fn){const yes=[],no=[];for(let i=0;i<poly.length;i++){const 
 function emit(out,p){for(let i=1;i<p.length-1;i++)for(const v of [p[0],p[i],p[i+1]])out.push(...v);}
 function clip(values,inside){const out=[];for(let i=0;i<values.length;i+=9){let p=[values.slice(i,i+3),values.slice(i+3,i+6),values.slice(i+6,i+9)];for(const fn of planes){if(!p.length)break;const [yes,no]=split(p,fn);if(!inside)emit(out,no);p=yes;}if(inside)emit(out,p);}return out;}
 const geo=pos=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.computeVertexNormals();return g;};
-export function finishJunction(view){finishRegion(view,junctionEdges,junctionBounds,'Junction');finishRegion(view,bulbEdges,bulbBounds,'Bulb');}
+export function finishJunction(view){for(const step of finishJunctionSteps)step(view);}
+// Build 183: the two regions as separate loading steps (same order, same result).
+export const finishJunctionSteps=[view=>finishRegion(view,junctionEdges,junctionBounds,'Junction'),view=>finishRegion(view,bulbEdges,bulbBounds,'Bulb')];
 function finishRegion(view,edges,bounds,prefix){
  const [x0,z0,x1,z1]=bounds;planes=[p=>p[0]-x0,p=>x1-p[0],p=>p[2]-z0,p=>z1-p[2]];
  const concrete=view.scene.getObjectByName('Tapered rolled curb').material;

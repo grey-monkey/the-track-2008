@@ -59,7 +59,9 @@ export function lineForLap(seed,lap){lap=Math.max(0,lap);const cycle=Math.floor(
 // When Dog rides, Sally drives. Leaving the cul-de-sac on the first lap Sally
 // starts pushing, and keeps pushing harder for three laps: the straights climb
 // to 12.5 m/s, corners are taken faster, acceleration and braking get harder.
-// It then holds there. Pedals stay as smooth as before (1.05 m/s per second).
+// It then holds there. 12.5 m/s is the Normal pace; the Speed setting scales it
+// like every other speed, so the push is the same climb at every pace (Build 183).
+// The Speed slider's Normal is speedFactor 1.05. Pedals stay as smooth as before (1.05 m/s per second).
 // Dog's driving never pushes.
 export const SALLY_PUSH=Object.freeze({start:425,laps:3,top:12.5,corner:.5,throttle:.5,brake:.6,steps:12});
 export function sallyPush(sally,s){return sally?clamp((s-SALLY_PUSH.start)/(SALLY_PUSH.laps*LENGTH),0,1):0;}
@@ -77,7 +79,7 @@ export class Driver {
   const g=geometry(index);
   // The cul-de-sac carries momentum: 15% higher tight-bend speed than Build146.
   // Keep curvature limits, continuous pedals and one progressive exit.
-  const speeds=g.map((p,i)=>{const s=i*DS,line=base*(1+(profile.cruise-1)*seam(s)),cruise=line+(Math.max(line,P.top)-line)*push;return Math.min(cruise,Math.sqrt(corner*(1+1.9095*smooth((s-225)/30)*(1-smooth((s-410)/35)))/Math.max(.0001,Math.abs(p.curvature))));});
+  const speeds=g.map((p,i)=>{const s=i*DS,line=base*(1+(profile.cruise-1)*seam(s)),top=P.top*this.speedFactor/1.05,cruise=line+(Math.max(line,top)-line)*push;return Math.min(cruise,Math.sqrt(corner*(1+1.9095*smooth((s-225)/30)*(1-smooth((s-410)/35)))/Math.max(.0001,Math.abs(p.curvature))));});
   // Treat the entry, circle and diagonal exit as one maneuver. No throttle burst
   // between its bends and therefore no second brake tap in the circle or at exit.
   const first=Math.floor(275/DS),last=Math.ceil((395+profile.exit)/DS);let maneuver=Infinity;

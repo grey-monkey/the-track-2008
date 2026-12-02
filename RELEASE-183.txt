@@ -1,0 +1,124 @@
+THE TRACK 2008 - BUILD 183
+Smoother on phones: no browser lock-up while loading, lighter frames while
+riding, resolution that adapts to the phone; Sally's push follows the Speed
+setting; one shared copy of each asset for the whole site
+
+Built from the Build 179 source (game/), as Build 182 was. No change to
+controls, rider physics, boards or scenery; the one riding change is Sally's
+push (RIDING below). Two scripted 120 s rides are now recorded every five
+seconds (game/tests/replay183.test.mjs), so later changes can be checked
+against them move for move.
+
+LOADING
+Loading on a phone used to hand the browser several long jobs at once, so the
+whole browser stopped responding (not just the game) until they were done.
+- Shaders are prepared a few at a time. three.js handed the graphics chip
+  about 130 programs in one go; Chrome compiles them one after another in
+  the process that also draws the browser itself. Now each batch is sized to
+  take about a quarter of a second, and the next waits until it is done.
+- On phones the road, curb and ground shaders trace shadows from the sun
+  only, not also from the four street lamps, headlights and tail lights.
+  Those six shaders took about 2.5 s each to compile and were the costliest
+  thing on screen. Desktop is unchanged.
+- The scenery is built in steps with a short pause after each, and the
+  longest steps (terrain heights, path grading, ground preparation, shared
+  vertices, the road cover texture) pause inside their own loops about every
+  50 ms of work. The junction and cul-de-sac curbs are two steps instead of
+  one. Same work in the same order, so the same world.
+- Textures are uploaded a few at a time before the first full draw instead
+  of all inside it, and the warm-up drive through the neighborhood lets a
+  frame through after every draw instead of every tenth.
+- Same answers, less work: the road-distance index walks its tree without
+  allocating (bit-identical results), path grading skips exact distances
+  where a cheaper check already decides, terrain cells are tested on
+  positions before any vertex is copied (1.9 s of loading on a desktop),
+  verge detail computes each shared vertex once instead of six times, the
+  entrance apron skips points far from it, and trimming the old curb checks
+  each triangle against nearby curb points only (identical triangles kept).
+- A thin progress line shows under the logo on the loading card.
+
+Measured in headless Chrome at phone size (412x892 at 3x, processor slowed
+4x), same machine, the live Build 182 files against this build, counting the
+page's long tasks (stretches when it cannot respond at all):
+  longest single freeze   Build 182: 110 s and 133 s    Build 183: 4.1-4.7 s
+  all long tasks together Build 182: 148 s and 165 s    Build 183: 55-64 s
+  loading card shown for  Build 182: 151 s and 169 s    Build 183: 91-92 s
+The 110-133 s freeze was three.js preparing every shader at once. What is
+left is the first full draw (it builds the crew in the car and the board's
+contact map, ~4 s here) and several 1.5-3 s scenery steps. The finished
+world was compared mesh by mesh with the same build before these loading
+changes: identical apart from the five meshes that move (they differ
+between any two loads).
+
+FRAME RATE (all devices; items marked phones apply only there)
+- Scenery that never moves no longer has its position recomputed every
+  frame: 110 parts holding 1,128 objects are frozen; 107 stay frozen while
+  riding (the other three animate). A part that something moves is updated
+  again at once, and frozen again after 90 quiet frames.
+- Whole parts of the scenery that are off screen are skipped before three.js
+  looks at each of their pieces (about 66 parts per frame), with exactly the
+  same picture.
+- On phones, still pieces smaller than 1.5 pixels across their radius are
+  left out of the frame (about 32 per frame).
+- Shadows: pieces too small to cast a visible shadow are left out of the
+  shadow pass, and larger still shapes cast from a simplified copy (only
+  where that removes at least 30% of the triangles; shadow texels differ by
+  at most 12% in testing). Shadow casters 67 -> 38, shadow triangles
+  175,000 -> 109,000.
+- Street-lamp positions are passed to the shaders without being repacked
+  every frame (uploads 607 ms -> 125 ms per 11 s of riding at phone speed).
+- A fallen rider lying still is not re-posed every frame.
+- Adaptive resolution (phones only): about every 45 frames the game compares
+  how long frames take with how long its own work on them took. When frames
+  are slower than ~25 per second while the game itself is mostly idle, the
+  graphics chip is the bottleneck: the drawing resolution steps down by 0.1
+  (never below 0.8 device pixels per CSS pixel). After three calm stretches above ~42
+  frames per second it steps back up by 0.05, never above the phone
+  setting. When the game's own work is the bottleneck nothing changes, as a
+  blurrier picture would not help. ?quality=... in the address turns it off.
+- Starting a ride compiles nothing (two late shaders were still compiled on
+  the first ride frame); the first wipeout and Continue run compile nothing.
+
+Measured in headless Chrome at phone size (412x892 at 3x, processor slowed
+4x), same machine, back to back, 12 s of riding without a profiler:
+Build 182 13.2 frames/s, 293 draw calls; Build 183 14.3-14.5 frames/s, 250
+draw calls. In a profile of the same ride: matrix updates 533 -> 248 ms,
+shadow pass 1.04 -> 0.82 s. On this test machine the remaining time is the
+work of issuing each draw (the car and crew alone are 67 draws with 64
+materials).
+
+RIDING
+- Sally's push follows the Speed setting. With Dog riding and Sally driving,
+  the push used to top out at 12.5 m/s on every Speed setting, so at slow
+  settings Sally pulled far ahead of everything else and at fast settings
+  the push did nothing. The top is now 12.5 m/s at the middle setting (100)
+  and scales with it like the rest of the driving: 7.5 m/s at 60, 22.75 m/s
+  at 182. The middle setting drives exactly as in Build 182.
+
+SITE
+Every build folder carried its own copy of the same content-named assets
+(models, sounds, textures, fonts). 198 of them now sit once in shared/, and
+the pages and scripts of the 45 folders that held them point there (3,605
+references in 162 files; 3,220 copies removed). Eight textures are named
+from inside five compressed models, and the game looks for those beside the
+page, so they stay in every folder that had them and also have a copy in
+shared/. No asset's content changed, and every reference in every build was
+checked to resolve, including the textures each model names. The one name
+that has two different contents (an SVG) stays where it was. The site goes
+from 6.39 GB to 1.13 GB, so the deploy is lighter; players download the same
+files as before.
+
+FIXES
+- The test hook start({rider,...}) could ride a different rider and board
+  than the menu shows. A ride now always uses the selection.
+
+Validation: 98 automated checks (83 existing, one of them now checking
+Sally's push at two Speed settings; 15 new: frozen scenery, part and pixel
+culling, simplified shadow casters, adaptive resolution, the road-distance
+index, and a 120 s replay of two scripted rides against a recorded
+baseline); load, ride, wipeout and Continue run checked in the browser at
+phone size with zero mid-ride compiles; after sharing the assets, nine
+pages from Build 67 to Build 183 loaded locally without a missing file.
+
+Play: https://grey-monkey.github.io/the-track-2008/build183/playtest183.html?v=183
+Local: cd game && npm install && npm run build && npm start

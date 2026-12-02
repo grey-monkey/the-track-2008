@@ -12,7 +12,10 @@ vec3 trackGround159(vec2 xz){
  return mix(vec3(.42,.48,.56),vec3(1.),field.r);
 }
 `;
-export function installWorldArt159(view){
+// Build 183: async, and the 512x512 cover texture is worked out in slices of 32
+// rows with a pause between them (pause() is supplied by the loader), so a phone
+// is not blocked for the whole 260,000 road-distance queries. Same texels.
+export async function installWorldArt159(view,pause=null){
  // A world-space diffuse shade field follows the actual woodland and work areas.
  // It is built once and sampled only by soil; riding geometry stays unchanged.
  const stands=view.boundaryStudy?.clusters??[],sites=view.consoleSiteDetails?.clusters??[];
@@ -29,7 +32,7 @@ export function installWorldArt159(view){
 
  for(const s of sites){shade(s.x,s.z,4.2,3.6,.45);shade(s.x,s.z,14,10,1,work);}
  for(const s of view.environment157?.audit??[])shade(s.x,s.z,2.8,2.8,.50);
- let minimum=1;for(let i=0;i<N*N;i++){minimum=Math.min(minimum,field[i]);bytes[i*4]=Math.round(field[i]*255);bytes[i*4+1]=Math.round(work[i]*255);bytes[i*4+2]=Math.round(wood[i]*255);const x=bounds.min.x+(i%N+.5)/N*size.x,z=bounds.min.z+(Math.floor(i/N)+.5)/N*size.z;
+ let minimum=1;for(let i=0;i<N*N;i++){if(pause&&i>0&&i%(N*32)===0)await pause();minimum=Math.min(minimum,field[i]);bytes[i*4]=Math.round(field[i]*255);bytes[i*4+1]=Math.round(work[i]*255);bytes[i*4+2]=Math.round(wood[i]*255);const x=bounds.min.x+(i%N+.5)/N*size.x,z=bounds.min.z+(Math.floor(i/N)+.5)/N*size.z;
  const distance=roadDistance(x,z),roadClear=Math.min(1,Math.max(0,(distance-3)/10)),zone=landcover162(x,z,distance);
  cover[i*4]=Math.round(zone.grass*255);cover[i*4+1]=Math.round(zone.dirt*255);cover[i*4+2]=Math.round(zone.clay*255);cover[i*4+3]=255;
  bytes[i*4+3]=Math.round(hill[i]*roadClear*255);}

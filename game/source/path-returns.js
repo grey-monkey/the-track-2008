@@ -21,9 +21,9 @@ export function pathLayout149(){
  for(let i=0;i<rows.length;i++){const a=rows[Math.max(0,i-1)],b=rows[Math.min(rows.length-1,i+1)],l=Math.hypot(b.x-a.x,b.z-a.z);rows[i].dx=(b.x-a.x)/l;rows[i].dz=(b.z-a.z)/l;}
  return {frames,rows,length};
 }
-export function preparePathMouths(view){
+export async function preparePathMouths(view,slice=null){
  const layout=pathLayout149(),grid=pathGrid(view.surfaceGround,layout.rows);
- gradePathCorridors(view,layout,grid);view.pathDesign149={layout,grid};
+ await gradePathCorridors(view,layout,grid,slice);view.pathDesign149={layout,grid};
 }
 function pathGrid(base,rows){const columns=6;
  const grid=rows.map(r=>Array.from({length:columns+1},(_,j)=>{const u=(j/columns*2-1)*r.w,x=r.x-r.dz*u,z=r.z+r.dx*u;return [x,base(x,z)+.018,z];}));

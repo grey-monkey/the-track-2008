@@ -60,7 +60,9 @@ export async function warmNeighborhood(view,selectionSim){
  for(const s of [CUL_START-10,CUL_START+25,CUL_START+48,0,80,500]){sim.car.s=s;sim.updateCarPosition();const c=sim.car,r=sim.rider;r.x=c.hx-Math.cos(c.heading)*sim.rope;r.z=c.hz-Math.sin(c.heading)*sim.rope;r.heading=c.heading;view.camPos=null;view.draw(sim,0,{},false);await new Promise(requestAnimationFrame);}
  // Warm the moving turn as well: visible animation variants can appear between
  // the fixed viewpoints. All of this stays behind the black loading screen.
+ // Build 183: a frame is let through after every draw, not every tenth: at
+ // phone speed ten draws were one 2-5 s task, and the browser froze meanwhile.
  view.camPos=null;
- for(let i=0;i<100;i++){sim.car.s=CUL_START-10+i*.65;sim.updateCarPosition();const c=sim.car,r=sim.rider;r.x=c.hx-Math.cos(c.heading)*sim.rope;r.z=c.hz-Math.sin(c.heading)*sim.rope;r.heading=c.heading;r.vx=Math.cos(c.heading)*5;r.vz=Math.sin(c.heading)*5;c.speed=5;sim.time=i*.13;view.draw(sim,.13,{},false);if(i%10===0)await new Promise(requestAnimationFrame);}
+ for(let i=0;i<100;i++){sim.car.s=CUL_START-10+i*.65;sim.updateCarPosition();const c=sim.car,r=sim.rider;r.x=c.hx-Math.cos(c.heading)*sim.rope;r.z=c.hz-Math.sin(c.heading)*sim.rope;r.heading=c.heading;r.vx=Math.cos(c.heading)*5;r.vz=Math.sin(c.heading)*5;c.speed=5;sim.time=i*.13;view.draw(sim,.13,{},false);await new Promise(requestAnimationFrame);}
  view.camera.copy(saved);view.camPos=camPos;view.camHeading=camHeading;if(hallwayState)Object.assign(hallway,hallwayState);
 }

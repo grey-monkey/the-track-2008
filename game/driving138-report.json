@@ -369,7 +369,7 @@
       "maxYaw": 0.6580065640712007,
       "maxYawAccel": 0.36347658211255407,
       "maxLateral": 2.634828567894024,
-      "maxVelocityError": 0.0004302580748786941,
+      "maxVelocityError": 0.00043021351312813355,
       "approachBrakeEvents": 1
     },
     {
@@ -489,7 +489,7 @@
       "maxYaw": 0.6518468889175821,
       "maxYawAccel": 0.38223786094065515,
       "maxLateral": 2.6096117065527658,
-      "maxVelocityError": 0.000762752139391766,
+      "maxVelocityError": 0.0007627412447484651,
       "approachBrakeEvents": 1
     },
     {
@@ -509,7 +509,7 @@
       "maxYaw": 1.0944723892887789,
       "maxYawAccel": 1.2212812167854703,
       "maxLateral": 7.345771996493681,
-      "maxVelocityError": 0.0011292366899966317,
+      "maxVelocityError": 0.001129255953519884,
       "approachBrakeEvents": 1
     },
     {

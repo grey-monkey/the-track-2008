@@ -50,9 +50,12 @@ test('with anyone else riding, Dog never pushes',()=>{
  assert(Math.max(...run.laps.map(l=>l.max))<9,'no push');assert(run.pedal<1.051);
 });
 
-test('on the Fast pace setting the straights do not climb for Sally (already above 12.5 m/s)',()=>{
- // The ceiling at this pace is the unpushed cruise of the brisker lines (cruise 1.04).
- const run=drive('DOG',6*LENGTH,1.82),ceiling=7.4*1.05*1.82*1.04;
- for(const [i,lap] of run.laps.entries())assert(lap.max<=ceiling+.05,`lap ${i+1} max ${lap.max.toFixed(2)} over ${ceiling.toFixed(2)}`);
- assert(run.pedal<1.051);
+test("the Speed setting scales Sally's top speed with everything else (Build 183)",()=>{
+ for(const pace of [.6,1.4]){
+  const run=drive('DOG',6*LENGTH,pace),top=12.5*pace,[first,,third,,fifth]=run.laps;
+  assert(third.average>first.average*1.05,`pace ${pace}: the push still builds`);
+  assert(fifth.max>top*.97&&fifth.max<=top+.02,`pace ${pace}: tops out at ${top.toFixed(2)} m/s, got ${fifth.max.toFixed(2)}`);
+  for(const lap of run.laps)assert(lap.max<=top+.02,`pace ${pace}: never above ${top.toFixed(2)} m/s`);
+  assert(run.pedal<1.051);
+ }
 });

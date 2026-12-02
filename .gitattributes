@@ -49,3 +49,9 @@ build179/** -text
 
 # Keep tested Build182 assets byte-identical.
 build182/** -text
+
+# Keep tested Build183 assets byte-identical.
+build183/** -text
+
+# Assets shared by every build (one copy each), byte-identical.
+shared/** -text

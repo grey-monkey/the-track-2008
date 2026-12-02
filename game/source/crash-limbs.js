@@ -15,18 +15,20 @@ function posedStandIn(base){const g=new T.BufferGeometry();for(const [name,a] of
 // and fog, and their shadow casters do the same. Build 182 compiled one variant
 // for a different target without the scene's lights, so the first wipeout of a
 // ride compiled up to a dozen programs mid-fall (0.6-1.2 s frames).
-// compile(target,objects,camera,lightScene) is the app's compileFor; it compiles
-// synchronously before returning its promise, so geometry is restored at once.
+// compile(target,objects,camera,lightScene) is the app's compileFor. It prepares
+// programs a few at a time across several tasks (Build 183), so each fall shape
+// stays in place until its compile has finished; nothing draws meanwhile, as the
+// loading screen is up and the frame loop is idle.
 export async function warmCrash(view,compile){
  const h=view.human;if(warmed.has(h.surfaces))return;
  const surfaces=Object.values(h.surfaces).filter(m=>m.userData.rideGeometry),posed=new Map(surfaces.map(m=>[m,posedStandIn(m.userData.rideGeometry)]));
  const shadows=view.memoryShadows??=new MemoryShadows(),casters=new T.Scene();
  for(const m of surfaces){if(m.material.transparent||m.userData.memoryCaster===false)continue;for(const g of [m.userData.rideGeometry,m.userData.crashGeometry,posed.get(m)]){if(!g)continue;const copy=new T.Mesh(g,shadows.casterMaterial(m,true,g));copy.frustumCulled=false;casters.add(copy);}}
- const pending=[compile(shadows.target,casters,shadows.camera,shadows.scene)],held=surfaces.map(m=>m.geometry);
+ await compile(shadows.target,casters,shadows.camera,shadows.scene);const held=surfaces.map(m=>m.geometry);
  for(const pick of [m=>m.userData.crashGeometry,m=>posed.get(m)]){
-  try{for(const m of surfaces){const g=pick(m);if(g)m.geometry=g;}pending.push(compile(view.finish.target,h,view.camera,view.scene));}
+  try{for(const m of surfaces){const g=pick(m);if(g)m.geometry=g;}await compile(view.finish.target,h,view.camera,view.scene);}
   finally{surfaces.forEach((m,i)=>{m.geometry=held[i];});}
  }
- await Promise.all(pending);casters.clear();warmed.add(h.surfaces);
+ casters.clear();warmed.add(h.surfaces);
 }
 

@@ -1,11 +1,12 @@
 import {preparePathMouths} from './path-returns.js';
+import {slicer} from './loading-slices.js';
 import {siteMaterial} from './barriers90.js';
 import {installRoadShadows} from './road-shadows.js';
 import {buildRoadDetails,installRoadDetailsSurface} from './detail-geometry.js';
 import {installHazards} from './environment-hazards.js';
 import {addStreetlights} from './streetlights.js';
 import {junctionEdges,bulbEdges} from './junction-shape.js';
-import {finishJunction} from './junction-curb.js';
+import {finishJunctionSteps} from './junction-curb.js';
 import * as T from './vendor/three.module.js';
 import {View as NativeView} from './native-painted.js';
 import {buildEntryApron} from './entry-apron.js';
@@ -22,7 +23,21 @@ const surfaces={};for(const [n,url]of Object.entries(textures)){const t=await ne
 function texturedWorld(mat,texture,scale,amount){const old=mat.onBeforeCompile,key=mat.customProgramCacheKey;mat.customProgramCacheKey=()=>key()+'site29'+scale+amount;mat.onBeforeCompile=s=>{old(s);s.uniforms.siteTexture={value:texture};s.fragmentShader='uniform sampler2D siteTexture;\n'+s.fragmentShader;s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>\nvec2 siteUV=abs(pn.y)>.65?pw.xz:${scale===.55?'vec2(pw.x*.66-pw.z*.75,pw.y)':'vec2(pw.x+pw.z,pw.y)'};vec3 siteColor=texture2D(siteTexture,siteUV*${scale.toFixed(3)}).rgb;float siteTone=dot(siteColor,vec3(.299,.587,.114));diffuseColor.rgb*=mix(1.,.45+siteTone*1.6,${amount.toFixed(3)});`);};mat.needsUpdate=true;}
 export class View extends NativeView{
  lamp(){} // Replace all legacy procedural streetlights after the ground has been fitted.
- constructor(canvas){super(canvas);buildEntryApron(this);finishCircuitCurbs(this);finishJunction(this);installRoadDetailsSurface(this);installSurfaceSampler(this);preparePathMouths(this);installSurfaceSampler(this);this.addSite();addStreetlights(this);if(this.entranceGate)this.entranceGate.visible=false;this.memoryGate=buildMemoryGate(this);const center=this.memoryGate.position;this.scene.traverse(o=>{if(o.name!=='Entrance woodland stand')return;o.geometry.computeBoundingBox();const c=o.geometry.boundingBox.getCenter(new T.Vector3()),dx=c.x-center.x,dz=c.z-center.z,d=Math.hypot(dx,dz);if(d<30){o.position.x+=dx/d*(30-d);o.position.z+=dz/d*(30-d);}});let forestMap;this.scene.traverse(o=>{if(o.name==='Entrance woodland stand')forestMap=o.material.map;});this.scene.updateMatrixWorld(true);const inv=this.memoryGate.matrixWorld.clone().invert();this.scene.traverse(o=>{if(!forestMap||o.material?.map!==forestMap)return;const geo=o.geometry.index?o.geometry.toNonIndexed():o.geometry,attrs=geo.attributes,keep=[];const size=o.name==='Entrance woodland stand'?72:geo.parameters?.width?geo.attributes.position.count:18;for(let start=0;start<attrs.position.count;start+=size){let near=false;for(let j=start;j<Math.min(start+size,attrs.position.count);j++){const q=new T.Vector3().fromBufferAttribute(attrs.position,j).applyMatrix4(o.matrixWorld).applyMatrix4(inv);if(q.x>-22&&q.x<24&&q.z>-9&&q.z<23)near=true;}if(!near)for(let j=start;j<Math.min(start+size,attrs.position.count);j++)keep.push(j);}if(keep.length===attrs.position.count)return;const clean=new T.BufferGeometry();for(const [name,a]of Object.entries(attrs))clean.setAttribute(name,new T.Float32BufferAttribute(keep.flatMap(i=>Array.from(a.array.slice(i*a.itemSize,(i+1)*a.itemSize))),a.itemSize));clean.computeBoundingSphere();o.geometry=clean;});this.siteTargets.junction=new T.Vector3(entrancePoints[0].x,height(entrancePoints[0].x,entrancePoints[0].z),entrancePoints[0].z);this.siteTargets.gate=this.memoryGate.position.clone().add(new T.Vector3(0,1.3,0));buildRoadDetails(this);installHazards(this);installRoadShadows(this);}
+ constructor(canvas){super(canvas);
+  // Build 183: the scenery is finished in steps (buildSteps), which the app runs
+  // with a short pause after each, so a phone's browser keeps responding while
+  // the world is built. finishBuild() runs the remaining steps. A step may be
+  // async (it then pauses inside its own long loops); each step finishes before
+  // the next starts, in exactly the original order; subclasses append theirs.
+  this.buildSteps=[
+  ()=>{buildEntryApron(this);},
+  ()=>{finishCircuitCurbs(this);},
+  ...finishJunctionSteps.map(step=>()=>{step(this);}),
+  ()=>{installRoadDetailsSurface(this);},
+  async()=>{installSurfaceSampler(this);await preparePathMouths(this,slicer());},
+  ()=>{installSurfaceSampler(this);this.addSite();addStreetlights(this);if(this.entranceGate)this.entranceGate.visible=false;this.memoryGate=buildMemoryGate(this);const center=this.memoryGate.position;this.scene.traverse(o=>{if(o.name!=='Entrance woodland stand')return;o.geometry.computeBoundingBox();const c=o.geometry.boundingBox.getCenter(new T.Vector3()),dx=c.x-center.x,dz=c.z-center.z,d=Math.hypot(dx,dz);if(d<30){o.position.x+=dx/d*(30-d);o.position.z+=dz/d*(30-d);}});let forestMap;this.scene.traverse(o=>{if(o.name==='Entrance woodland stand')forestMap=o.material.map;});this.scene.updateMatrixWorld(true);const inv=this.memoryGate.matrixWorld.clone().invert();this.scene.traverse(o=>{if(!forestMap||o.material?.map!==forestMap)return;const geo=o.geometry.index?o.geometry.toNonIndexed():o.geometry,attrs=geo.attributes,keep=[];const size=o.name==='Entrance woodland stand'?72:geo.parameters?.width?geo.attributes.position.count:18;for(let start=0;start<attrs.position.count;start+=size){let near=false;for(let j=start;j<Math.min(start+size,attrs.position.count);j++){const q=new T.Vector3().fromBufferAttribute(attrs.position,j).applyMatrix4(o.matrixWorld).applyMatrix4(inv);if(q.x>-22&&q.x<24&&q.z>-9&&q.z<23)near=true;}if(!near)for(let j=start;j<Math.min(start+size,attrs.position.count);j++)keep.push(j);}if(keep.length===attrs.position.count)return;const clean=new T.BufferGeometry();for(const [name,a]of Object.entries(attrs))clean.setAttribute(name,new T.Float32BufferAttribute(keep.flatMap(i=>Array.from(a.array.slice(i*a.itemSize,(i+1)*a.itemSize))),a.itemSize));clean.computeBoundingSphere();o.geometry=clean;});this.siteTargets.junction=new T.Vector3(entrancePoints[0].x,height(entrancePoints[0].x,entrancePoints[0].z),entrancePoints[0].z);this.siteTargets.gate=this.memoryGate.position.clone().add(new T.Vector3(0,1.3,0));buildRoadDetails(this);},
+  ()=>{installHazards(this);installRoadShadows(this);}];}
+ async finishBuild(){for(const step of this.buildSteps.splice(0))await step();}
  addSite(){const root=new T.Group();root.name='Environment asset trial';this.scene.add(root);this.site=root;const batch=new Map();
  const concrete=paintedMaterial(0xb3a596,{architecture:true}),iron=siteMaterial(0x393b3d),dark=siteMaterial(0x171e26),clay=paintedMaterial(0xa47456,{ground:true,earth:true});texturedWorld(concrete,surfaces.rough_concrete,1.1,.65);
  const ground=(x,z)=>this.surfaceGround(x,z);this.contactAudit={cabinets:[],covers:[],drains:[]};

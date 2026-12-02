@@ -50,8 +50,9 @@ export class ArticulatedBody{
     out[at]=x+(ox-x)*blend;out[at+1]=y+(oy-y)*blend;out[at+2]=z+(oz-z)*blend;norm[at]=nnx;norm[at+1]=nny;norm[at+2]=nnz;
    }g.attributes.position.needsUpdate=true;g.attributes.normal.needsUpdate=true;
   }
-  const h=this.h;h.armTurn.identity();h.headTurn.identity();h.headUniforms.armTurn.value.set(0,0,0,1);h.headUniforms.turn.value.set(0,0,0,1);for(const u of Object.values(h.pushUniforms??{}))u.value.identity();h.rotation.set(0,0,0);this.lastPose=pose;return pose;
+  this.resetTurns();this.lastPose=pose;return pose;
  }
+ resetTurns(){const h=this.h;h.armTurn.identity();h.headTurn.identity();h.headUniforms.armTurn.value.set(0,0,0,1);h.headUniforms.turn.value.set(0,0,0,1);for(const u of Object.values(h.pushUniforms??{}))u.value.identity();h.rotation.set(0,0,0);}
 }
 export class ArticulatedFall{
  constructor(rider,human,road,initialPose=null){this.initialPose=initialPose;this.rider=rider;this.human=human;this.road=road;this.body=new ArticulatedBody(human);this.point=new T.Vector3();this.matrix=new T.Matrix4();}
@@ -59,10 +60,20 @@ export class ArticulatedFall{
   if(sim.reviewLegacy){this.legacy??=new RiderFall(this.rider,this.human,this.road);this.legacy.poseFunction=s=>previousMotion(s).weights;this.legacy.angleFunction=previousMotion;this.legacy.surface=this.surface;this.legacy.update(sim);return;}
   const info=fallClip(sim),r=this.rider,h=this.human,t=sim.phaseTime;const recovering=!!info.getup&&Number.isFinite(sim.rider.recoverStart);const clip=recovering?info.getup:info.fall,age=recovering?sim.time-sim.rider.recoverStart:Math.min(t,info.duration);
   const entry=this.initialPose&&t<.16;
-  this.body.apply(clip,age,{blend:this.initialPose?1:T.MathUtils.smoothstep(t,0,.13),origin:retarget.sample(clips[info.fall],0).pelvis,from:recovering&&info.getup?retarget.sample(clips[info.fall],info.duration):entry?this.initialPose:null,mix:T.MathUtils.smoothstep(entry?t:age,0,entry?.16:.22)});
-  r.rotation.order='YXZ';r.rotation.set(0,-(sim.rider.crashMotion?.travelHeading??sim.rider.heading)-Math.PI/2,0);r.position.set(sim.rider.x,0,sim.rider.z);h.updateMatrix();this.matrix.makeRotationFromQuaternion(r.quaternion).multiply(h.matrix);
+  const blend=this.initialPose?1:T.MathUtils.smoothstep(t,0,.13),mix=T.MathUtils.smoothstep(entry?t:age,0,entry?.16:.22),fromKind=recovering&&info.getup?1:entry?2:0,heading=sim.rider.crashMotion?.travelHeading??sim.rider.heading;
+  // Build 183: once the fall has come to rest (same clip time, blend, place and
+  // heading as the last frame, and nobody else has written the body since), the
+  // skinned body and its ground contact are exactly what they were, so the
+  // per-vertex skinning, the buffer uploads and the ground search are skipped.
+  const k=this.restKey,parts=this.body.parts;
+  if(k&&k[0]===clip&&k[1]===age&&k[2]===blend&&k[3]===mix&&k[4]===fromKind&&k[5]===sim.rider.x&&k[6]===sim.rider.z&&k[7]===heading&&k[8]===this.surface&&parts.every(p=>p.m.geometry===p.g&&p.g.attributes.position.version===p.restVersion)){
+   this.body.resetTurns();r.rotation.order='YXZ';r.rotation.set(0,-heading-Math.PI/2,0);r.position.set(sim.rider.x,this.restSupport+.007+(sim.rider.fallLift??0),sim.rider.z);r.updateWorldMatrix(true,true);this.rested=(this.rested??0)+1;return;
+  }
+  this.body.apply(clip,age,{blend,origin:retarget.sample(clips[info.fall],0).pelvis,from:fromKind===1?retarget.sample(clips[info.fall],info.duration):entry?this.initialPose:null,mix});
+  r.rotation.order='YXZ';r.rotation.set(0,-heading-Math.PI/2,0);r.position.set(sim.rider.x,0,sim.rider.z);h.updateMatrix();this.matrix.makeRotationFromQuaternion(r.quaternion).multiply(h.matrix);
   let support=-Infinity;const e=this.matrix.elements;const surface=this.surface??((x,z)=>this.road.height(x,z)??0);const local=surface.prepare?.(r.position.x-3,r.position.x+3,r.position.z-3,r.position.z+3)??surface;const ceiling=local.upperBound?.(r.position.x-3,r.position.x+3,r.position.z-3,r.position.z+3)??Infinity;
   for(const {g}of this.body.parts){const a=g.attributes.position.array;for(let i=0;i<a.length;i+=3){const x=a[i],y=a[i+1],z=a[i+2],wy=e[1]*x+e[5]*y+e[9]*z+e[13],wx=r.position.x+e[0]*x+e[4]*y+e[8]*z+e[12],wz=r.position.z+e[2]*x+e[6]*y+e[10]*z+e[14];if(ceiling-wy>=support)support=Math.max(support,local(wx,wz)-wy);}}
   r.position.y=support+.007+(sim.rider.fallLift??0);r.updateWorldMatrix(true,true);
+  this.restKey=[clip,age,blend,mix,fromKind,sim.rider.x,sim.rider.z,heading,this.surface];this.restSupport=support;for(const p of parts)p.restVersion=p.g.attributes.position.version;
  }
 }

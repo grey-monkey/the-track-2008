@@ -12,6 +12,7 @@ import {addBoundaryWoods} from './boundary.js';
 import {atmosphereGLSL} from './atmosphere.js';
 /*! W124 sedan geometry adapted from w124zbyszek, https://blendswap.com/blend/11083 . CC BY-NC-SA 3.0 https://creativecommons.org/licenses/by-nc-sa/3.0/ . Changes: simplification, scaling, painted materials. Adapted car geometry remains CC BY-NC-SA 3.0. */
 import * as T from './vendor/three.module.js';
+const query=new URLSearchParams(globalThis.location?.search??'');
 import {View as BaseView} from './render.js';
 import {ENTRANCE_HOUSES,height,terrainHeight,roadDistance,entrancePoints,heading,angle,curvature,aerialPoint} from './world.js';
 import {paintedMaterial,noiseGLSL,brushTexture,loadBrush,setReflectionSky} from './pigment.js';
@@ -187,12 +188,13 @@ export class View extends BaseView{
   this.finish.material.uniforms.secretGold.value=secretGlow(sim,menu);
   this.finish.material.uniforms.exitFade.value=gateExitFade(sim,menu);
   const nearest=[...(this.memoryLamps??[])].sort((a,b)=>a.distanceToSquared(this.car.position)-b.distanceToSquared(this.car.position));
-  memoryLight.lampPositions.value.forEach((p,i)=>nearest[i]?p.copy(nearest[i]):p.set(0,-1000,0));
+  {const lamps=memoryLight.lampPositions.value;for(let i=0;i<4;i++){const p=nearest[i];lamps[i*3]=p?p.x:0;lamps[i*3+1]=p?p.y:-1000;lamps[i*3+2]=p?p.z:0;}}
   this.renderer.info.autoReset=false;this.renderer.info.reset();
   if(this.canopy?.render(sim,dt,menu))return;
   this.memoryShadows??=new MemoryShadows();this.memoryShadows.render(this);
-  if(new URLSearchParams(location.search).has('raw-paint'))this.renderer.render(this.scene,this.camera);else this.finish.render(this.renderer,this.scene,this.camera);
-  if(new URLSearchParams(location.search).has('paint-bench')){
+  const small=this.smallDetail;if(small){this.renderer.getDrawingBufferSize(this.bufferSize??=new T.Vector2());this.camera.updateMatrixWorld();small.hide(this.camera,this.bufferSize.y);}
+  try{if(query.has('raw-paint'))this.renderer.render(this.scene,this.camera);else this.finish.render(this.renderer,this.scene,this.camera);}finally{small?.restore();}
+  if(query.has('paint-bench')){
    this.paintBench??={last:performance.now(),frames:[]};const b=this.paintBench,now=performance.now(),gap=now-b.last;b.last=now;if(gap>0&&gap<250)b.frames.push(gap);
    if(b.frames.length===180){const sorted=[...b.frames].sort((a,b)=>a-b);let output=document.getElementById('paint-benchmark');if(!output){output=document.createElement('output');output.id='paint-benchmark';output.style='position:fixed;top:70px;left:10px;background:#101b2a;color:white;padding:12px;z-index:99;font:12px monospace';document.body.append(output);}output.textContent=JSON.stringify({medianMs:sorted[90].toFixed(1),p95Ms:sorted[171].toFixed(1),drawCalls:this.renderer.info.render.calls,triangles:this.renderer.info.render.triangles});}
   }

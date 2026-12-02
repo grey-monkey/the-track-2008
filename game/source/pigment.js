@@ -5,6 +5,7 @@ import {eveningUniforms} from './evening-light.js';
 import {atmosphereGLSL} from './atmosphere.js';
 import * as T from './vendor/three.module.js';
 import {memoryLight} from './memory-light.js';
+import {graphics} from './graphics-profile.js';
 export let brushTexture;
 export let reflectionSky;
 export function setReflectionSky(texture){reflectionSky=texture;}
@@ -158,9 +159,11 @@ float actorShadow157(vec2 uv,float receiverDepth){float casterDepth=texture2D(sh
   if(ground||concrete){
    s.fragmentShader=s.fragmentShader.replace('diffuseColor.rgb*=mix(vec3(1.),vec3(.026,.041,.067),eveningNight);',`diffuseColor.rgb*=mix(vec3(1.),vec3(.50,.57,.73),(eveningDirect>.001?roadOcclusion(pw,normalize(eveningSun),40.):0.)*eveningDirect);
    diffuseColor.rgb*=mix(vec3(1.),vec3(.026,.041,.067),eveningNight);`);
+   if(graphics.roadOcclusion==='all'){
    s.fragmentShader=s.fragmentShader.replace('float attenuation=pool*','float attenuation=(pool*eveningLamp>.001?1.-.88*roadOcclusion(pw,normalize(delta),length(delta)):1.)*pool*');
    s.fragmentShader=s.fragmentShader.replace('*beam*surfaceResponse','*beam*(1.-.90*(beam*eveningLamp>.001?roadOcclusion(pw,normalize(eveningCar+vec3(0.,.55,0.)-pw),length(eveningCar+vec3(0.,.55,0.)-pw)):0.))*surfaceResponse');
    s.fragmentShader=s.fragmentShader.replace('*tailPool*surfaceResponse','*tailPool*(1.-.85*(tailPool*eveningNight>.001?roadOcclusion(pw,normalize(eveningCar+vec3(0.,.55,0.)-pw),length(eveningCar+vec3(0.,.55,0.)-pw)):0.))*surfaceResponse');
+   }
   }
  };return m;
 }
