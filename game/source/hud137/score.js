@@ -10,7 +10,7 @@ function numberPaint(canvas,text,center=false){
  c.fillStyle='#ffffff';c.fillText(text,0,0);c.restore();
 
 }
-import {SECOND_HAND_HITS,SECOND_HAND_SECONDS} from '../second-hand-rules167.mjs';
+import {PUFF_POINTS,SECOND_HAND_POINTS,SECOND_HAND_SECONDS} from '../second-hand-rules167.mjs';
 const names={ollie:'Ollie',kickflip:'Kickflip',shoveit:'Pop shove-it',manual:'Manual',fiftyfifty:'50-50',boardslide:'Boardslide',powerslide:'Powerslide'};
 const boardNames={STREET:'ELEMENT',CRUISER:'DOGTOWN',LONGBOARD:'LONGBOARD',HANDMEDOWN:'PINTAIL'};
 export function createScoreHud(root){
@@ -25,7 +25,7 @@ export function createScoreHud(root){
   const secondActive=Math.max(0,SECOND_HAND_SECONDS-(sim.time-(sim.secondHandAt??-Infinity)));
   const second=secondRemaining>0||puffs>0;secret.hidden=!active||(!second&&gravityRemaining<=0);secret.querySelector('b').textContent=second?'Second-Hand Smoke':'Secret Spliff';
   scoreHud.style.opacity=String(1-gateExitFade(sim,!active));scoreHud.style.pointerEvents=sim.gateExit?'none':'';scoreHud.classList.toggle('has-secret',!secret.hidden);scoreHud.classList.toggle('has-second-hand',second&&!secret.hidden);
-  secret.querySelector('small').textContent=second?(secondRemaining>0?(secondActive>0?`${Math.ceil(secondActive)}s`:'FADING'):`${puffs} / ${SECOND_HAND_HITS}`):gravityRemaining>0?`${Math.round(riderGravity(sim)/9.81*100)}% GRAVITY / ${Math.ceil(gravityRemaining)}s`:'';
+  secret.querySelector('small').textContent=second?(secondRemaining>0?(secondActive>0?`${Math.ceil(secondActive)}s`:'FADING'):`${puffs*PUFF_POINTS} / ${SECOND_HAND_POINTS}`):gravityRemaining>0?`${Math.round(riderGravity(sim)/9.81*100)}% GRAVITY / ${Math.ceil(gravityRemaining)}s`:'';
 
   balance.hidden=!active||!sim.rider.grind;if(sim.rider.grind){const b=sim.rider.grind.balance;balance.style.setProperty('--balance',String((b+1)/2));balance.setAttribute('aria-valuenow',String(Math.round(b*100)));balance.setAttribute('aria-valuetext',Math.abs(b)<.15?'Centered':b>0?'Leaning right':'Leaning left');balance.dataset.risk=Math.abs(b)>.7?'high':'low';}scoreHud.hidden=!active;const rider=selection.rider+' / '+boardNames[selection.board];if(rider!==previousRider){riderText.textContent=rider;previousRider=rider;}
   if(sim.score!==previousScore){scoreText.textContent=String(sim.score);numberPaint(scoreCanvas,sim.score.toLocaleString('en-US'));scoreHud.setAttribute('aria-label',`${sim.score} points. Tap to pause`);if(sim.score>previousScore&&previousScore>=0&&!reducedMotion())scoreCanvas.animate([{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:200});previousScore=sim.score;}

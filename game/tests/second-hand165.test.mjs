@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {Ride} from '../source/physics.js';
 import {BOARDS} from '../source/world.js';
-import {stepSecondHand,secondHandStrength,smokePosition} from '../source/second-hand165.mjs';
+import {stepSecondHand,secondHandStrength,smokePosition,SECOND_HAND_HITS} from '../source/second-hand165.mjs';
 import {riderGravity,secretGlow,collectSecretSpliff} from '../source/secret-spliff149.mjs';
 
 function fixture(rider='BOSS',board='LONGBOARD'){
@@ -17,7 +17,7 @@ for(const board of Object.keys(BOARDS)){
  for(let i=0;i<10;i++)stepSecondHand(s);
  assert.equal(s.spradSmoke.count,1,'the same puff cannot be counted twice');
  puff(s);assert(!stepSecondHand(s));assert.equal(s.spradSmoke.count,2);
- for(let i=3;i<=29;i++){puff(s);assert(!stepSecondHand(s));assert.equal(s.spradSmoke.count,i);}
+ for(let i=3;i<SECOND_HAND_HITS;i++){puff(s);assert(!stepSecondHand(s));assert.equal(s.spradSmoke.count,i);}
  const before=structuredClone(s.rider);puff(s);assert(stepSecondHand(s));assert.equal(s.spradSmoke.count,0);
  assert.deepEqual(s.rider,before,'pickup must not alter rider motion, pose, rope or gravity');
  assert.equal(s.secretEffect,undefined);assert.equal(s.secretSpliffAt,undefined);assert.equal(s.secretSpliffUntil,undefined);
@@ -52,7 +52,7 @@ assert(smokePosition({x:0,y:1,z:0,born:0},2).y>1,'smoke should drift gently upwa
 // Exercise real car/rope physics: Boss can collect the trail without reaching the sidewalk.
 for(const rope of [0,.45]){
  const s=new Ride({rider:'BOSS',board:'LONGBOARD',rope,start:0,seed:52});
- s.spradSmoke={puffs:[],serial:0,next:7,count:27,lastHead:null};
+ s.spradSmoke={puffs:[],serial:0,next:7,count:SECOND_HAND_HITS-3,lastHead:null};
  for(let i=0;i<2400&&!s.secondHandAt&&s.phase!=='crashed';i++)s.step({},1/120);
  assert(s.secondHandAt>7&&s.secondHandAt<12,`natural trail pickup, rope ${rope}`);
  assert.equal(s.spradSmoke.puffs.filter(p=>p.collected).length,3);
@@ -60,13 +60,13 @@ for(const rope of [0,.45]){
 }
 const spliff=fixture('SALLY','STREET');assert(collectSecretSpliff(spliff,{x:0,z:0,y:0}));spliff.time+=2;
 assert.equal(spliff.secretEffect,'spliff');assert(secretGlow(spliff)>0);assert.equal(secondHandStrength(spliff),0);
-console.log('PASS Boss-only 30 unique smoke pickups, all boards, swept collisions, phase/distance/expiry gates, natural rope collection, unchanged rider/rope/gravity, 60s sky and 6s rainbow fade, reset and original Spliff.');
+console.log('PASS Boss-only 42 unique smoke pickups (420 points), all boards, swept collisions, phase/distance/expiry gates, natural rope collection, unchanged rider/rope/gravity, 60s sky and 6s rainbow fade, reset and original Spliff.');
 
 // Match a normal Boss run until pickup. Immunity now intentionally clears Boss's
 // speed wobble; the reward must still never launch him or release the rope.
 const rewarded=new Ride({rider:'BOSS',start:0,seed:52}),control=new Ride({rider:'BOSS',start:0,seed:52});
 control.secondHandUntil=Infinity;
-rewarded.spradSmoke={puffs:[],serial:0,next:7,count:27,lastHead:null};
+rewarded.spradSmoke={puffs:[],serial:0,next:7,count:SECOND_HAND_HITS-3,lastHead:null};
 for(let i=0;i<1440;i++){
  rewarded.step();control.step();assert.deepEqual(rewarded.car,control.car);
  if(!rewarded.secondHandAt){assert.deepEqual(rewarded.rider,control.rider);assert.equal(rewarded.phase,control.phase);}

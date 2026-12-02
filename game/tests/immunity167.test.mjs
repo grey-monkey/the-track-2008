@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import {Ride} from '../source/physics.js';
-import {secondHandProtected,SECOND_HAND_SECONDS,SECOND_HAND_HITS} from '../source/second-hand-rules167.mjs';
+import {secondHandProtected,SECOND_HAND_SECONDS,SECOND_HAND_HITS,SECOND_HAND_POINTS,PUFF_POINTS} from '../source/second-hand-rules167.mjs';
 import {HazardWorld} from '../source/hazards.js';
 import {bossSurfaceContact} from '../source/character-rules140.js';
 import {RAMP,DIVOT,PATCHES,at,rideRoadDetails} from '../source/road-details.js';
 import {carCollision} from '../source/car-collision.js';
 import {stepFlight} from '../source/skating139/surface.js';
-assert.equal(SECOND_HAND_SECONDS,60);assert.equal(SECOND_HAND_HITS,30);
+assert.equal(SECOND_HAND_SECONDS,60);assert.equal(SECOND_HAND_POINTS,420);assert.equal(PUFF_POINTS,10);assert.equal(SECOND_HAND_HITS,42);
 function make(rider='BOSS',board='LONGBOARD',protectedNow=true){const s=new Ride({rider,board,start:40});s.time=10;if(protectedNow)s.secondHandAt=10;new HazardWorld({covers:[],drains:[],solids:[]}).attach(s);s.hazards.asphalt=()=>true;s.hazards.rideable=()=>true;s.hazards.skateHeight=()=>0;return s;}
 for(const age of [-.001,0,30,59.999,60,63,66]){const s=make();s.time=10+age;assert.equal(secondHandProtected(s),age>=0&&age<60);}
 const reasons=['CAR','RAMP','DIRT','CURB','DIVOT','PATCH','MANHOLE','GRATE','TRIP','WOBBLE','GRIND','HYDRANT'];

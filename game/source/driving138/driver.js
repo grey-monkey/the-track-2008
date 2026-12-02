@@ -44,12 +44,20 @@ export function lineSample(s,index=0){
 }
 function shuffled(seed,cycle){let state=((seed|0)^Math.imul(cycle+1,0x9e3779b9))>>>0;const a=[0,1,2,3,4,5];for(let i=5;i>0;i--){state=(Math.imul(state,1664525)+1013904223)>>>0;const j=state%(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
 export function lineForLap(seed,lap){lap=Math.max(0,lap);const cycle=Math.floor(lap/6),a=shuffled(seed,cycle);if(cycle){const previous=shuffled(seed,cycle-1);if(a[0]===previous[5])[a[0],a[1]]=[a[1],a[0]];}return a[lap%6];}
+// Build 182: when Dog rides, Sally drives, and after the first full lap Sally
+// pushes harder every lap: faster cruise, quicker corners, harder acceleration,
+// later and harder braking. Five laps to the top. Pedals stay as smooth as
+// before (1.05 m/s per second). Dog's driving is unchanged.
+export const SALLY_PUSH=Object.freeze({laps:5,cruise:.06,corner:.10,throttle:.10,brake:.12,cruiseCap:12.5});
+export function sallyPush(sally,s){return sally?clamp(Math.floor(s/LENGTH),0,SALLY_PUSH.laps):0;}
 export class Driver {
  constructor(seed,sally,speedFactor,turnFactor){this.seed=seed;this.sally=sally;this.speedFactor=speedFactor;this.turnFactor=turnFactor;this.plans=new Map();}
  index(s){return lineForLap(this.seed,Math.floor(s/LENGTH));}
+ level(s){return sallyPush(this.sally,s);}
  sample(s){return lineSample(s,this.index(s));}
- plan(index){if(this.plans.has(index))return this.plans.get(index);
-  const profile=DRIVING_LINES[index],cruise=(this.sally?7.4:6.6)*this.speedFactor,corner=(this.sally?2.15:1.75)*this.turnFactor**2*profile.corner;
+ plan(index,level=0){const key=index*16+level;if(this.plans.has(key))return this.plans.get(key);
+  const P=SALLY_PUSH,base=(this.sally?7.4:6.6)*this.speedFactor,cruise=level?Math.min(base*(1+P.cruise*level),Math.max(base,P.cruiseCap)):base;
+  const profile=DRIVING_LINES[index],corner=(this.sally?2.15:1.75)*this.turnFactor**2*profile.corner*(1+P.corner*level),throttle=profile.throttle*(1+P.throttle*level),braking=1.05*(1+P.brake*level);
   const geometry=Array.from({length:N},(_,i)=>curve(paths[index],i*DS));
   // The cul-de-sac carries momentum: 15% higher tight-bend speed than Build146.
   // Keep curvature limits, continuous pedals and one progressive exit.
@@ -64,15 +72,15 @@ export class Driver {
   // Distance-based braking and acceleration envelopes; anticipate the corner.
   // Two passes cover the periodic boundary, independent of render frame rate.
   for(let pass=0;pass<2;pass++){
-   for(let j=N-1;j>=0;j--){const next=(j+1)%N,d=DS*(geometry[j].metric+geometry[next].metric)/2;speeds[j]=Math.min(speeds[j],Math.sqrt(speeds[next]**2+2*1.05*d));}
-   for(let j=0;j<N;j++){const prev=(j+N-1)%N,d=DS*(geometry[j].metric+geometry[prev].metric)/2;speeds[j]=Math.min(speeds[j],Math.sqrt(speeds[prev]**2+2*profile.throttle*.85*d));}
+   for(let j=N-1;j>=0;j--){const next=(j+1)%N,d=DS*(geometry[j].metric+geometry[next].metric)/2;speeds[j]=Math.min(speeds[j],Math.sqrt(speeds[next]**2+2*braking*d));}
+   for(let j=0;j<N;j++){const prev=(j+N-1)%N,d=DS*(geometry[j].metric+geometry[prev].metric)/2;speeds[j]=Math.min(speeds[j],Math.sqrt(speeds[prev]**2+2*throttle*.85*d));}
   }
-  this.plans.set(index,speeds);return speeds;
+  this.plans.set(key,speeds);return speeds;
  }
- target(s){const v=this.plan(this.index(s)),f=wrap(s)/DS,i=Math.floor(f);return v[i]+(v[(i+1)%N]-v[i])*(f-i);}
+ target(s){const v=this.plan(this.index(s),this.level(s)),f=wrap(s)/DS,i=Math.floor(f);return v[i]+(v[(i+1)%N]-v[i])*(f-i);}
  advance(c,dt){const index=this.index(c.s),profile=DRIVING_LINES[index],p=this.sample(c.s);
   // Preview by reaction distance, then ease both pedal pressure and steering.
-  const target=this.target(c.s+Math.max(1,c.speed*.65)),desired=clamp((target-c.speed)*1.4,-1.5,profile.throttle);
+  const level=this.level(c.s),push=SALLY_PUSH,target=this.target(c.s+Math.max(1,c.speed*.65)),desired=clamp((target-c.speed)*1.4,-1.5*(1+push.brake*level),profile.throttle*(1+push.throttle*level));
   c.accel+=clamp(desired-c.accel,-1.05*dt,1.05*dt);c.speed=Math.max(0,c.speed+c.accel*dt);
   c.brake=c.brake?c.accel<-.08:c.accel<-.24;
   c.s+=c.speed*dt/Math.max(.5,p.metric);c.distance=(c.distance??0)+c.speed*dt;

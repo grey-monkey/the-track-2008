@@ -1,17 +1,18 @@
 THE TRACK 2008 - BUILD 182
-Intro, outro reel, sound from the start, the crew's cards, faster phones
+Intro, outro reel, sound from the start, the crew's cards, faster phones,
+Sally pushes the pace
 
 Built from the Build 179 source (game/), which rebuilds Build 179 exactly. No
 change to controls, physics, boards or scenery: the scripted replay crashes at
-the same instant and position in Build 179 and Build 182. One deliberate rider
-change: Boss's control is 0.76 (was 0.92), so Boss steers the stiffest of the
-crew.
+the same instant and position in Build 179 and Build 182. Deliberate gameplay
+changes are listed under RIDING.
 
 INTRO
 A short intro plays on the loading card while the game loads, so it adds no
 waiting: GREY DOG LOVES YOU, then the logo builds (The Estates, the marker
 strike, TRACK, 2008) and glides up into the selection screen as it appears.
-A tap or key skips it. ?nointro skips it for testing.
+A tap or key skips it. ?nointro skips it for testing. "Finding the keys..."
+is set in the same small spaced capitals as "Tap for sound".
 
 OUTRO REEL
 Riding out through the neighborhood gates in free ride rolls the reel after the
@@ -57,11 +58,28 @@ SETTINGS: HOW TO RIDE AND RIDERS
 How to ride is now a link behind a spoiler gate ("How to basically ruins
 gameplay", answered with a marker cross or check). Riders opens one card per
 member of the crew: a pixel-retro portrait made from the 2008 yearbook photo,
-height, stats and the name of their special (never how to do it), opening on
-the rider selected on the menu. Stats are computed from the game's own rider
+stats and the name of their special (never how to do it), opening on the rider
+selected on the menu. Settings and every card fit a phone screen without
+scrolling (smaller heading and publisher mark; the portrait scales to the
+screen height). Stats are computed from the game's own rider
 tuning and trick rules; specials are named in game/source/players182/crew.js.
 Yearbook scans stay out of the repository (they show full names):
 game/authoring/headshots182.html regenerates the portraits from them.
+
+RIDING
+- Sally pushes: when Dog rides and Sally drives, every full lap after the
+  first is faster and sharper than the last (each lap: cruise +6%, corners
+  +10%, acceleration +10%, braking +12%), building for five laps and then
+  holding. Pedal changes stay as smooth as before. Straights stop climbing at
+  12.5 m/s, so on the fastest Speed settings only corners, acceleration and
+  braking build. Lap averages in testing, laps 1-6 at the middle setting: 7.0,
+  8.1, 8.1, 8.6, 9.2, 10.0 m/s. The first lap, and every lap with Dog driving,
+  are unchanged.
+- Second-Hand Smoke: each of Sprad's puffs Boss catches scores 10; 420 points
+  (42 puffs) brings it on, instead of 30 puffs. The counter reads "50 / 420".
+- Boss's control is 0.76 (was 0.92), so Boss steers the stiffest of the crew
+  (Control 1 on the card).
+- The wipeout box offers Continue run / Back to the car (was Another run).
 
 PERFORMANCE
 - Shaders compile for the render target they are actually drawn into. Build 179
@@ -85,10 +103,11 @@ PERFORMANCE
 Measured in headless Chrome, 390x844 at 3x, same machine, back to back:
 selection screen 91-99 s -> 54 s; warm-up stage 48-54 s -> 22 s.
 
-Validation: 77 automated checks (74 existing + 3 for the night ending); replay
-identical to Build 179; gate exit and dark-lap endings, intro, glide, outro,
+Validation: 82 automated checks (74 existing, 3 for the night ending, 5 for
+Sally's push; the smoke checks now count to 420); replay identical to Build 179; gate exit and dark-lap endings, intro, glide, outro,
 sound with autoplay allowed and blocked, spoiler gate and all five cards
-exercised in the browser at phone and desktop sizes.
+exercised in the browser at phone and desktop sizes; settings and cards
+checked for overflow at five phone sizes.
 
 Play: https://grey-monkey.github.io/the-track-2008/build182/playtest182.html?v=182
 Local: cd game && npm install && npm run build && npm start

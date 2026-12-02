@@ -18,7 +18,7 @@ export function installCrew({panel,getRider}){
  function build(){
   if(built)return;built=true;
   view.innerHTML=`<div class="crew-stage"><button class="crew-flip" data-step="-1" aria-label="Previous rider">‹</button><figure class="crew-print"><img alt="" width="80" height="100"><figcaption></figcaption></figure><button class="crew-flip" data-step="1" aria-label="Next rider">›</button></div>`
-   +`<p class="crew-line"></p><dl class="crew-stats"></dl><p class="crew-special"><span>Special</span><b></b></p><div class="crew-dots" role="tablist" aria-label="Riders">${CREW.map((p,i)=>`<button role="tab" data-index="${i}" aria-label="${p.name}"></button>`).join('')}</div>`;
+   +`<dl class="crew-stats"></dl><p class="crew-special"><span>Special</span><b></b></p><div class="crew-dots" role="tablist" aria-label="Riders">${CREW.map((p,i)=>`<button role="tab" data-index="${i}" aria-label="${p.name}"></button>`).join('')}</div>`;
   for(const b of view.querySelectorAll('.crew-flip'))b.onclick=()=>show(index+Number(b.dataset.step));
   for(const b of view.querySelectorAll('.crew-dots button'))b.onclick=()=>show(Number(b.dataset.index));
   const print=view.querySelector('.crew-print');let from=null;
@@ -31,8 +31,7 @@ export function installCrew({panel,getRider}){
   index=(i+CREW.length)%CREW.length;const p=CREW[index];
   const img=view.querySelector('.crew-print img');img.src=p.photo;img.alt=`${p.name}, 2008 yearbook photo`;
   view.querySelector('figcaption').textContent=p.name.charAt(0)+p.name.slice(1).toLowerCase();
-  view.querySelector('.crew-line').textContent=p.height;
-  view.querySelector('.crew-stats').innerHTML=p.stats?p.stats.map(([label,value])=>`<div><dt>${label}</dt><dd aria-label="${value} out of 10"><i style="--v:${value}"></i><span>${value}</span></dd></div>`).join(''):`<div class="crew-none"><dt>Stats</dt><dd>Passenger</dd></div>`;
+  view.querySelector('.crew-stats').innerHTML=p.stats?p.stats.map(([label,value])=>`<div><dt>${label}</dt><dd aria-label="${value} out of 10"><i style="--v:${value}"></i><span>${value}</span></dd></div>`).join(''):'';
   view.querySelector('.crew-special b').textContent=p.special;
   view.querySelectorAll('.crew-dots button').forEach((b,j)=>b.setAttribute('aria-selected',String(j===index)));
  }

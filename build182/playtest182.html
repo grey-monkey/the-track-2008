@@ -49,7 +49,10 @@ html.sound-on #boot-screen .intro-sound,html.sound-muted #boot-screen .intro-sou
  #boot-screen .boot-logo{transition:none}
 }
 @keyframes intro-fade-out{0%{opacity:0}30%,75%{opacity:1}100%{opacity:0}}
-</style><link rel="stylesheet" href="./p46-48b395c62e3b0871.css"></head>
+/* "Finding the keys" in the same type as "Tap for sound" (the .5 lives in the colour so the fade-in still ends at full). */
+#boot-screen .boot-content #load{font:600 11px/1 Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+#boot-screen .boot-content #load .key-dots{gap:0;margin-left:0}
+</style><link rel="stylesheet" href="./p46-2c34acd356e34ccb.css"></head>
 <body><div id="boot-screen"><i class="boot-backdrop"></i><div class="intro-mark" aria-hidden="true"><img src="./p46-838baeb2c8468185.jpg" alt="" width="900" height="300" fetchpriority="high"></div><div class="boot-content"><div class="boot-logo" role="img" aria-label="The Track 2008"><img class="l-script" src="./p46-1dee0acbb5d7f2ef.svg" alt=""><span class="wipe"><span><img class="l-strike" src="./p46-26d4e9e98ae8d33a.svg" alt=""></span></span><img class="l-track" src="./p46-345eddaa4d29021a.svg" alt=""><img class="l-rule" src="./p46-c196752e04d8f95f.svg" alt=""><img class="l-year" src="./p46-5b236a907fffcc7b.svg" alt=""></div><p id="load" role="status" aria-live="polite">Finding the keys<span class="key-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></p></div><p class="intro-sound" aria-hidden="true">Tap for sound</p></div><script>// Build 182 intro. Runs inline before the game code arrives. The game calls
 // trackIntro.reveal(show) when the selection screen is ready; the intro waits
 // for its own end (or a tap or key to skip), then glides the logo into place.
@@ -114,7 +117,7 @@ html.sound-on #boot-screen .intro-sound,html.sound-muted #boot-screen .intro-sou
 </div><div id="playersView" class="players-view" hidden></div><div id="spoilerGate" class="spoiler-gate" hidden role="alertdialog" aria-modal="true" aria-labelledby="spoilerTitle" aria-describedby="spoilerBody"><div class="spoiler-card"><i class="caution" aria-hidden="true"></i><h3 id="spoilerTitle">Spoiler alert</h3><p id="spoilerBody">How to basically ruins gameplay.</p><div class="spoiler-choices"><button id="spoilerNo" aria-label="Close and keep it a mystery"><svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 14 Q31 31 49 51"/><path d="M50 14 Q33 30 15 50"/></svg></button><button id="spoilerYes" aria-label="Continue to How to ride"><svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 35 Q20 41 26 51 Q36 29 53 13"/></svg></button></div></div></div></section>
 <div id="error" class="panel" hidden role="alert"><h2>Couldn’t start the ride.</h2><p id="errorText">Please reload, or try opening this in Chrome or Safari.</p><button onclick="location.reload()" class="primary">Try again</button></div>
 <div id="debug" hidden><canvas id="map" width="340" height="390"></canvas><pre id="telemetry"></pre><button id="lab">Cul-de-sac test</button><button id="stress">Faster test</button></div>
-<noscript>This game needs JavaScript enabled.</noscript></main><script type="module" src="./p182-app-PXBZERQC.js"></script></body></html>
+<noscript>This game needs JavaScript enabled.</noscript></main><script type="module" src="./p182-app-UGH2VQIB.js"></script></body></html>
 
 
 

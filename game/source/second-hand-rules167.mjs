@@ -1,4 +1,5 @@
-export const SECOND_HAND_HITS=30,SECOND_HAND_SECONDS=60,SECOND_HAND_FADE=6;
+// Each of Sprad's puffs Boss catches scores 10; 420 points brings it on (42 puffs).
+export const PUFF_POINTS=10,SECOND_HAND_POINTS=420,SECOND_HAND_HITS=SECOND_HAND_POINTS/PUFF_POINTS,SECOND_HAND_SECONDS=60,SECOND_HAND_FADE=6;
 export function secondHandProtected(sim){
  const age=sim.time-(sim.secondHandAt??-Infinity);
  return sim.options?.rider==='BOSS'&&['riding','coasting'].includes(sim.phase)&&age>=0&&age<SECOND_HAND_SECONDS;

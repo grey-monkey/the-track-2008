@@ -41,3 +41,6 @@ html.sound-on #boot-screen .intro-sound,html.sound-muted #boot-screen .intro-sou
  #boot-screen .boot-logo{transition:none}
 }
 @keyframes intro-fade-out{0%{opacity:0}30%,75%{opacity:1}100%{opacity:0}}
+/* "Finding the keys" in the same type as "Tap for sound" (the .5 lives in the colour so the fade-in still ends at full). */
+#boot-screen .boot-content #load{font:600 11px/1 Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+#boot-screen .boot-content #load .key-dots{gap:0;margin-left:0}

@@ -292,26 +292,40 @@ button:focus-visible,input:focus-visible,#scoreHud:focus-visible,.launch #start:
 #instructions .spoiler-choices button{display:grid;place-items:center;min-width:72px;min-height:72px;padding:4px;background:transparent;color:#fff;border:0;cursor:pointer}
 #instructions .spoiler-choices svg{display:block;width:60px;height:60px}
 /* Riders: one card at a time. */
-#instructions .players-view{padding:4px 22px 28px}
+#instructions .players-view{padding:0 22px 14px}
 #instructions .players-view[hidden]{display:none}
 #instructions .crew-stage{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center}
 #instructions .crew-flip{min-height:64px;padding:0;background:transparent;color:#fff;border:0;font:400 36px/1 TrackSans,Arial,sans-serif;cursor:pointer}
-#instructions .crew-print{width:min(100%,236px);margin:6px auto 0;padding:9px 9px 0;background:#f2eee2;box-shadow:0 10px 28px #000a;transform:rotate(-1.6deg);touch-action:pan-y;-webkit-user-select:none;user-select:none}
+#instructions .crew-print{width:min(100%,200px);width:clamp(118px,calc((100dvh - 410px) / 1.25 + 18px),218px);margin:2px auto 0;padding:9px 9px 0;background:#f2eee2;box-shadow:0 10px 28px #000a;transform:rotate(-1.6deg);touch-action:pan-y;-webkit-user-select:none;user-select:none}
 #instructions .crew-print img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;background:#3d5a72;image-rendering:pixelated;pointer-events:none}
-#instructions .crew-print figcaption{padding:8px 0 10px;font:400 22px/1 TrackMarker,cursive;color:#16161a;text-align:center}
-#instructions .crew-line{margin:20px 0 14px;text-align:center;font:600 12px/1.4 TrackSans,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#bbb}
-#instructions .crew-stats{display:grid;gap:7px;margin:0 0 18px}
+#instructions .crew-print figcaption{padding:6px 0 8px;font:400 22px/1 TrackMarker,cursive;color:#16161a;text-align:center}
+#instructions .crew-stats{display:grid;gap:6px;margin:18px 0 14px}
 #instructions .crew-stats div{display:grid;grid-template-columns:86px minmax(0,1fr);align-items:center;gap:12px}
 #instructions .crew-stats dt{font:600 12px/1 TrackSans,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#ddd}
 #instructions .crew-stats dd{display:grid;grid-template-columns:minmax(0,1fr) 20px;align-items:center;gap:10px;margin:0}
 #instructions .crew-stats i{display:block;height:11px;background:linear-gradient(90deg,#fff calc(var(--v)*10%),#2d2d2d 0);-webkit-mask:repeating-linear-gradient(90deg,#000 0 8.4%,transparent 0 10%);mask:repeating-linear-gradient(90deg,#000 0 8.4%,transparent 0 10%)}
 #instructions .crew-stats span{font:600 14px/1 TrackSans,Arial,sans-serif;text-align:right}
-#instructions .crew-stats .crew-none{grid-template-columns:86px minmax(0,1fr)}
-#instructions .crew-stats .crew-none dd{display:block;font:400 15px/1.4 TrackSans,Arial,sans-serif;color:#ddd}
-#instructions .crew-special{display:flex;align-items:baseline;gap:12px;margin:0 0 22px}
+#instructions .crew-stats:empty{display:none}
+#instructions .crew-special{display:flex;align-items:baseline;gap:12px;margin:14px 0 12px}
 #instructions .crew-special span{flex:0 0 86px;font:600 12px/1 TrackSans,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#ddd}
 #instructions .crew-special b{font:400 21px/1.2 TrackMarker,cursive;font-weight:400}
 #instructions .crew-dots{display:flex;justify-content:center;gap:4px}
 #instructions .crew-dots button{width:28px;height:28px;padding:0;background:transparent;border:0;cursor:pointer;display:grid;place-items:center}
 #instructions .crew-dots button::after{content:'';width:8px;height:8px;border-radius:50%;background:#555}
 #instructions .crew-dots button[aria-selected="true"]::after{background:#fff}
+/* The sheet fits a phone screen without scrolling (Safari leaves ~640 px):
+   tighter spacing and a smaller publisher mark. Same lettering. */
+#instructions .settings-head{padding:14px 26px 4px}
+#instructions .settings-head h2{font-size:28px}
+#instructions .settings-body{padding:4px 28px 14px}
+#instructions .setting-album{margin-bottom:6px}
+#instructions .setting-album h3{margin-bottom:2px}
+#instructions .album-picker button{min-height:40px}
+#instructions #albumSelector{padding:9px 4px}
+#instructions .setting-row{min-height:48px}
+#instructions .settings-links{margin-top:10px}
+#instructions .settings-link{min-height:48px}
+#instructions #settingsCredits{margin-top:4px}
+#instructions summary{min-height:44px}
+#instructions #publisherMark{margin:12px auto 0}
+#instructions #publisherMark img{max-width:min(130px,50%);max-height:44px}
