@@ -87,19 +87,24 @@ function syncChoice(kind,choices,label){const i=choices.indexOf(selection[kind])
 // scene with the target it is really drawn into bound. Otherwise loading
 // compiles programs nothing uses, and the first frame stalls compiling every
 // material again, one at a time.
-async function compileFor(target,scene,camera){const r=view.renderer;if(!r.compileAsync)return;const previous=r.getRenderTarget();r.setRenderTarget(target);let compiled;try{compiled=r.compileAsync(scene,camera);}finally{r.setRenderTarget(previous);}await compiled;}
+async function compileFor(target,scene,camera,lights=null){const r=view.renderer;if(!r.compileAsync)return;const previous=r.getRenderTarget();r.setRenderTarget(target);let compiled;try{compiled=r.compileAsync(scene,camera,lights);}finally{r.setRenderTarget(previous);}await compiled;}
 // Compile the selected riding meshes while the loading screen is still present.
 // The selection stage hides these meshes, so menu-only compilation misses them.
 async function warmSelectedRide(){
- view.human.releaseInactiveRiders();await warmCrash(view);
+ view.human.releaseInactiveRiders();view.finish??=new IllustrationFinish(view.renderer);
  const riderVisible=view.rider.visible,boardVisible=view.board.visible;
  view.rider.visible=true;view.board.visible=true;
+ // Starting a ride adapts the crew seated in the car, the rider and the board to
+ // the world look (start() refreshes the whole scene). The look freezes each
+ // material's shader key when it adapts it, so adapt them before compiling:
+ // otherwise the riding and wipeout programs compiled here go unused and the
+ // first ride frame and first wipeout compile their own (Build 183).
+ for(const root of [view.carBody,view.rider,view.board])if(root)view.consoleWorldLook?.refresh(root);
  await compileFor(view.finish.target,view.scene,view.camera);
  view.draw(sim,0,{},false);
- // Starting a ride adapts the crew seated in the car to the world look (start()
- // refreshes it). Adapt them now, so their final programs compile behind the
- // loading card rather than stalling the first frame of the first ride.
  view.consoleWorldLook?.refresh(view.carBody);
+ await warmCrash(view,compileFor);
+ await view.memoryShadows.warmCasters([view.car],compileFor);
  await compileFor(view.finish.target,view.scene,view.camera);
  await compileFor(view.memoryShadows.target,view.memoryShadows.scene,view.memoryShadows.camera);
  view.rider.visible=riderVisible;view.board.visible=boardVisible;
@@ -177,7 +182,7 @@ if(location.hostname==='127.0.0.1'&&new URLSearchParams(location.search).has('ve
 
  // Establish the actual selected meshes, shadow casters and finishing material
  // before compiling, so their first use during riding does not compile shaders.
- const warmStart=performance.now();await warmCrash(view);view.scene.updateMatrixWorld(true);view.finish??=new IllustrationFinish(view.renderer);await compileFor(view.finish.target,view.scene,view.camera);view.draw(sim,0,{},true);await compileFor(view.memoryShadows.target,view.memoryShadows.scene,view.memoryShadows.camera);await compileFor(null,view.finish.scene,view.finish.camera);profiler?.stage('warmupMs',performance.now()-warmStart);await warmSelectedRide();profiler?.stage('firstPreviewMs',performance.now());await new Promise(requestAnimationFrame);view.draw(sim,0,{},true);await warmNeighborhood(view,sim);view.draw(sim,0,{},true);profiler?.ready(view);ready=true;revealScene();setTimeout(async()=>{outro.prepare();for(const name of Object.keys(RIDERS))await prefetchRider(name)?.catch(()=>{});},1500);sound.start(false,false);$('start').disabled=selection.rider==='SPRAD';if(trickReview){start({rider:'BLACK',board:'STREET',rope:.45,pace:.8,seed:52});}else if(replay){start({rider:'SALLY',board:'LONGBOARD',rope:.26,pace:1.2,seed:52});}installImpactReview();installCrewReview();if(new URLSearchParams(location.search).has('motion'))installFallLab({view,start:()=>{start({start:40});launchRemaining=0;motion.reset(sim);},getSim:()=>sim,pause:v=>paused=v,reset:()=>motion.reset(sim)});clearInterval(titleMix);requestAnimationFrame(frame);}catch(e){fail(e);}
+ const warmStart=performance.now();view.scene.updateMatrixWorld(true);view.finish??=new IllustrationFinish(view.renderer);await compileFor(view.finish.target,view.scene,view.camera);view.draw(sim,0,{},true);await compileFor(view.memoryShadows.target,view.memoryShadows.scene,view.memoryShadows.camera);await compileFor(null,view.finish.scene,view.finish.camera);profiler?.stage('warmupMs',performance.now()-warmStart);await warmSelectedRide();profiler?.stage('firstPreviewMs',performance.now());await new Promise(requestAnimationFrame);view.draw(sim,0,{},true);await warmNeighborhood(view,sim);view.draw(sim,0,{},true);profiler?.ready(view);ready=true;revealScene();setTimeout(async()=>{outro.prepare();for(const name of Object.keys(RIDERS))await prefetchRider(name)?.catch(()=>{});},1500);sound.start(false,false);$('start').disabled=selection.rider==='SPRAD';if(trickReview){start({rider:'BLACK',board:'STREET',rope:.45,pace:.8,seed:52});}else if(replay){start({rider:'SALLY',board:'LONGBOARD',rope:.26,pace:1.2,seed:52});}installImpactReview();installCrewReview();if(new URLSearchParams(location.search).has('motion'))installFallLab({view,start:()=>{start({start:40});launchRemaining=0;motion.reset(sim);},getSim:()=>sim,pause:v=>paused=v,reset:()=>motion.reset(sim)});clearInterval(titleMix);requestAnimationFrame(frame);}catch(e){fail(e);}
 
 if(location.hostname==='127.0.0.1'&&new URLSearchParams(location.search).has('wipeout-review')){const b=document.createElement('button');b.textContent='Test wipeout';b.style.cssText='position:fixed;top:12px;right:12px;z-index:9999';b.onclick=()=>{if(active&&sim?.phase==='riding')sim.crash('WIPEOUT REVIEW');};document.body.append(b);}
 

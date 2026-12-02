@@ -2,85 +2,141 @@
   {
     "line": 0,
     "rider": "SALLY",
-    "minimumMps": 5.988956179357376,
-    "culDeSacSeconds": 18.533333333332923,
+    "minimumMps": 5.881206906364163,
+    "culDeSacSeconds": 18.566666666666254,
     "straightMps": 6.652799999999962
   },
   {
     "line": 0,
     "rider": "DOG",
-    "minimumMps": 6.638219636477505,
-    "culDeSacSeconds": 16.63333333333303,
+    "minimumMps": 6.518789127907328,
+    "culDeSacSeconds": 16.666666666666362,
     "straightMps": 7.459199999999532
   },
   {
     "line": 1,
     "rider": "SALLY",
-    "minimumMps": 5.873967522961443,
-    "culDeSacSeconds": 17.716666666666303,
+    "minimumMps": 5.894134803919275,
+    "culDeSacSeconds": 17.691666666666304,
     "straightMps": 7.068599999999963
   },
   {
     "line": 1,
     "rider": "DOG",
-    "minimumMps": 6.510771660429673,
-    "culDeSacSeconds": 15.899999999999737,
-    "straightMps": 7.92539999999813
+    "minimumMps": 6.533124759426663,
+    "culDeSacSeconds": 15.883333333333072,
+    "straightMps": 7.9253999999981355
   },
   {
     "line": 2,
     "rider": "SALLY",
-    "minimumMps": 6.094701760059204,
-    "culDeSacSeconds": 18.249999999999606,
+    "minimumMps": 6.198407656565625,
+    "culDeSacSeconds": 18.3249999999996,
     "straightMps": 6.791399999999962
   },
   {
     "line": 2,
     "rider": "DOG",
-    "minimumMps": 6.755428180894363,
-    "culDeSacSeconds": 16.383333333333045,
-    "straightMps": 7.614599999999173
+    "minimumMps": 6.870376815923529,
+    "culDeSacSeconds": 16.449999999999708,
+    "straightMps": 7.6145999999990135
   },
   {
     "line": 3,
     "rider": "SALLY",
-    "minimumMps": 6.0290985958765715,
-    "culDeSacSeconds": 17.91666666666629,
+    "minimumMps": 5.943107073827055,
+    "culDeSacSeconds": 17.94166666666629,
     "straightMps": 6.929999999999962
   },
   {
     "line": 3,
     "rider": "DOG",
-    "minimumMps": 6.682721241435015,
-    "culDeSacSeconds": 16.07499999999973,
+    "minimumMps": 6.587405920522012,
+    "culDeSacSeconds": 16.099999999999728,
     "straightMps": 7.769999999998776
   },
   {
     "line": 4,
     "rider": "SALLY",
-    "minimumMps": 5.765527855885399,
-    "culDeSacSeconds": 18.449999999999594,
+    "minimumMps": 5.731839072502307,
+    "culDeSacSeconds": 18.366666666666266,
     "straightMps": 6.722099999999962
   },
   {
     "line": 4,
     "rider": "DOG",
-    "minimumMps": 6.390570643568416,
-    "culDeSacSeconds": 16.566666666666368,
-    "straightMps": 7.53689999999969
+    "minimumMps": 6.3532296079877115,
+    "culDeSacSeconds": 16.48333333333304,
+    "straightMps": 7.536899999999742
   },
   {
     "line": 5,
     "rider": "SALLY",
-    "minimumMps": 6.211115216866326,
-    "culDeSacSeconds": 17.466666666666317,
+    "minimumMps": 5.923463319058829,
+    "culDeSacSeconds": 17.44999999999965,
     "straightMps": 7.207199999999963
   },
   {
     "line": 5,
     "rider": "DOG",
-    "minimumMps": 6.884472413791225,
-    "culDeSacSeconds": 15.666666666666417,
-    "straightMps": 8.080799999996522
+    "minimumMps": 6.565633006766124,
+    "culDeSacSeconds": 15.67499999999975,
+    "straightMps": 8.0807999999966
+  },
+  {
+    "line": 6,
+    "rider": "SALLY",
+    "minimumMps": 5.870467276262661,
+    "culDeSacSeconds": 18.449999999999594,
+    "straightMps": 6.722099999999962
+  },
+  {
+    "line": 6,
+    "rider": "DOG",
+    "minimumMps": 6.506886597289738,
+    "culDeSacSeconds": 16.558333333333035,
+    "straightMps": 7.536899999999603
+  },
+  {
+    "line": 7,
+    "rider": "SALLY",
+    "minimumMps": 5.922374729141326,
+    "culDeSacSeconds": 17.699999999999637,
+    "straightMps": 6.9992999999999626
+  },
+  {
+    "line": 7,
+    "rider": "DOG",
+    "minimumMps": 6.564426245440172,
+    "culDeSacSeconds": 15.891666666666405,
+    "straightMps": 7.847699999998928
+  },
+  {
+    "line": 8,
+    "rider": "SALLY",
+    "minimumMps": 5.778581820173775,
+    "culDeSacSeconds": 18.05833333333295,
+    "straightMps": 6.860699999999962
+  },
+  {
+    "line": 8,
+    "rider": "DOG",
+    "minimumMps": 6.405042051142723,
+    "culDeSacSeconds": 16.216666666666388,
+    "straightMps": 7.692299999999635
+  },
+  {
+    "line": 9,
+    "rider": "SALLY",
+    "minimumMps": 6.372473351532955,
+    "culDeSacSeconds": 17.899999999999626,
+    "straightMps": 6.929999999999962
+  },
+  {
+    "line": 9,
+    "rider": "DOG",
+    "minimumMps": 7.063322794172292,
+    "culDeSacSeconds": 16.04999999999973,
+    "straightMps": 7.769999999998687
   }
 ]

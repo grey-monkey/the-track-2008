@@ -1,11 +1,11 @@
 THE TRACK 2008 - BUILD 182
 Intro, outro reel, sound from the start, the crew's cards, faster phones,
-Sally pushes the pace
+Sally pushes the pace, ten driving lines, no wipeout stalls
 
 Built from the Build 179 source (game/), which rebuilds Build 179 exactly. No
-change to controls, physics, boards or scenery: the scripted replay crashes at
-the same instant and position in Build 179 and Build 182. Deliberate gameplay
-changes are listed under RIDING.
+change to controls, physics, boards or scenery. Deliberate gameplay changes are
+listed under RIDING; the car's new driving lines change where the rope pulls,
+so a scripted replay no longer matches Build 179 move for move.
 
 INTRO
 A short intro plays on the loading card while the game loads, so it adds no
@@ -56,8 +56,8 @@ peak-to-average down to 14 dB).
 
 SETTINGS: HOW TO RIDE AND RIDERS
 How to ride is now a link behind a spoiler gate ("How to basically ruins
-gameplay", answered with a marker cross or check). Riders opens one card per
-member of the crew: a pixel-retro portrait made from the 2008 yearbook photo,
+gameplay", answered with a marker cross or check). Riders (now above How to ride) opens
+one card per member of the crew: a pixel-retro portrait made from the 2008 yearbook photo,
 stats and the name of their special (never how to do it), opening on the rider
 selected on the menu. Settings and every card fit a phone screen without
 scrolling (smaller heading and publisher mark; the portrait scales to the
@@ -67,14 +67,26 @@ Yearbook scans stay out of the repository (they show full names):
 game/authoring/headshots182.html regenerates the portraits from them.
 
 RIDING
-- Sally pushes: when Dog rides and Sally drives, every full lap after the
-  first is faster and sharper than the last (each lap: cruise +6%, corners
-  +10%, acceleration +10%, braking +12%), building for five laps and then
-  holding. Pedal changes stay as smooth as before. Straights stop climbing at
-  12.5 m/s, so on the fastest Speed settings only corners, acceleration and
-  braking build. Lap averages in testing, laps 1-6 at the middle setting: 7.0,
-  8.1, 8.1, 8.6, 9.2, 10.0 m/s. The first lap, and every lap with Dog driving,
-  are unchanged.
+- Sally pushes: when Dog rides and Sally drives, Sally starts pushing the pace
+  on leaving the cul-de-sac on the first lap and pushes harder and harder over
+  the next three laps, then holds. The push rises continuously, with no steps
+  at the lap line: straights climb to 12.5 m/s, corners are taken up to 22%
+  faster, acceleration is up to 50% harder and braking up to 60% harder.
+  Pedal changes stay as smooth as before. Lap averages / top speeds in
+  testing at the middle Speed setting, laps 1-6: 7.1/8.5, 8.7/9.9, 10.0/11.6,
+  10.9/12.5, 11.1/12.5, 11.1/12.5 m/s. The 12.5 m/s top is the same on every
+  Speed setting. Up to the cul-de-sac on the first lap Sally drives exactly
+  as before, and Dog never pushes.
+- Driving lines: the car takes 10 lines instead of 6, and they differ far
+  more: each is a smooth arc off the road's centre path, with its own lean to
+  one side, slow sweeps across the road and its own way through the bends
+  (early or late apex, cutting in or swinging wide). The lines spread up to
+  2.4 m across the road (0.8 m before). Every line is checked metre by metre
+  against the car's footprint, so the whole car stays on the pavement and
+  clear of the island and the Canopy descent, and is smoothed until none of
+  its bends is tighter than the road's own; all lines meet at the lap seam and
+  the cul-de-sac keeps its single braking circle. Each line is driven once
+  every ten laps in a shuffled order, never the same line twice in a row.
 - Second-Hand Smoke: each of Sprad's puffs Boss catches scores 10; 420 points
   (42 puffs) brings it on, instead of 30 puffs. The counter reads "50 / 420".
 - Boss's control is 0.76 (was 0.92), so Boss steers the stiffest of the crew
@@ -82,6 +94,25 @@ RIDING
 - The wipeout box offers Continue run / Back to the car (was Another run).
 
 PERFORMANCE
+- Wipeouts no longer freeze. The first wipeout of a ride compiled 6-7
+  shaders mid-fall, freezing the game for up to 2.5 s on a desktop, for
+  three reasons: the ride's world look was applied to the rider only when the
+  ride started, so the shaders prepared while loading went unused; the fall's
+  shaders were prepared for a different render target without the scene's
+  lights; and the second half of a fall (the articulated pose) needs its own
+  variant, which was never prepared. All are prepared while loading now.
+  Same desktop and test, the live Build 182 files against this update:
+  Dog's first wipeout 6 shaders and a 0.83 s frame -> 0 and 67 ms at most;
+  Black's 7 shaders and a 2.5 s frame -> 0 and 100 ms at most. Continue
+  run compiles nothing either.
+- A fall no longer copies 6.3 MB of the rider's riding shapes at the moment
+  of impact (it only needs the posed positions and normals).
+- The shadow pass drew the car, crew and rider with one shared white
+  material, so three.js re-resolved its shader about 24 times every frame;
+  there is now one per mesh layout (0 per frame). The seated crew's shadow
+  shader is prepared while loading instead of on the first ride frame.
+- Ground height lookups on the pavement (the fallen rider and the board)
+  use a one-metre index: 5x faster, identical results at 611,500 test points.
 - Shaders compile for the render target they are actually drawn into. Build 179
   compiled 356 programs while loading, many never used, then compiled the real
   ones again, one by one, on the first frame. Now 192, compiled once, in
@@ -103,8 +134,9 @@ PERFORMANCE
 Measured in headless Chrome, 390x844 at 3x, same machine, back to back:
 selection screen 91-99 s -> 54 s; warm-up stage 48-54 s -> 22 s.
 
-Validation: 82 automated checks (74 existing, 3 for the night ending, 5 for
-Sally's push; the smoke checks now count to 420); replay identical to Build 179; gate exit and dark-lap endings, intro, glide, outro,
+Validation: 83 automated checks (74 existing, 3 for the night ending, 6 for
+Sally's push; the smoke checks now count to 420; the driving checks cover all
+ten lines); gate exit and dark-lap endings, intro, glide, outro,
 sound with autoplay allowed and blocked, spoiler gate and all five cards
 exercised in the browser at phone and desktop sizes; settings and cards
 checked for overflow at five phone sizes.

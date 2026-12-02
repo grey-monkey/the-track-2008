@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {Ride,STEP} from '../source/physics.js';
-import {lineForLap} from '../source/driving138/driver.js';
+import {lineForLap,DRIVING_LINES} from '../source/driving138/driver.js';
 const rows=[];
-for(let line=0;line<6;line++)for(const rider of ['SALLY','DOG']){
+for(let line=0;line<DRIVING_LINES.length;line++)for(const rider of ['SALLY','DOG']){
  let seed=0;while(lineForLap(seed,0)!==line)seed++;
  const sim=new Ride({rider,seed,pace:1});sim.phase='regroup';
  let min=Infinity,seconds=0,straight=0;
@@ -16,4 +16,4 @@ for(let line=0;line<6;line++)for(const rider of ['SALLY','DOG']){
 }
 fs.mkdirSync(new URL('../validation147/',import.meta.url),{recursive:true});
 fs.writeFileSync(new URL('../validation147/pace.json',import.meta.url),JSON.stringify(rows,null,2));
-console.log('PASS faster cul-de-sac across six lines and both drivers; no added spin/grab actions.');
+console.log('PASS faster cul-de-sac across every line and both drivers; no added spin/grab actions.');

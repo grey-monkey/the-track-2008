@@ -1,5 +1,5 @@
 import {installIslandContact} from '../source/canopy179/contact.mjs';
-import {lineSample} from '../source/driving138/driver.js';
+import {lineSample,DRIVING_LINES} from '../source/driving138/driver.js';
 import {LENGTH} from '../source/world.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -58,8 +58,8 @@ test('All sixteen rider/board combinations can earn the CD through actual steeri
  }
 });
 
-test('All six driving lines clear the open tunnel, including the car body footprint',()=>{
- for(let line=0;line<6;line++)for(let s=0;s<LENGTH;s+=.25){
+test('Every driving line clears the open tunnel, including the car body footprint',()=>{
+ for(let line=0;line<DRIVING_LINES.length;line++)for(let s=0;s<LENGTH;s+=.25){
   const p=lineSample(s,line);
   for(const f of [-2.4,0,2.4])for(const side of [-1,0,1]){
    const q=entryLocal(p.x+Math.cos(p.heading)*f-Math.sin(p.heading)*side,p.z+Math.sin(p.heading)*f+Math.cos(p.heading)*side);

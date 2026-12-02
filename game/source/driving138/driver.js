@@ -1,40 +1,51 @@
-import {LENGTH,clamp,bulb} from '../world.js';
+import {LENGTH,clamp} from '../world.js';
 import {carPath} from '../road-details.js';
+import {N,DS,wrap,smooth,base,point,baseHeading,curve} from './base-path.mjs';
+import {ROOM} from './room183-data.js';
 
-// Six authored lines. Seed shuffles their order; geometry never jitters per frame.
+// Build 183: ten authored lines. Each is a smooth lateral offset from the shared
+// reference: a lean to one side, slow sweeps across the road, and how it takes
+// the bends (cut the apex or swing wide, early or late). Seed shuffles their
+// order; geometry never jitters per frame.
+//  lean   metres left (+) or right (-) of the reference
+//  sweeps [cycles per lap, metres, phase]
+//  apex   metres per unit curvature: + cuts the inside of bends, - swings wide
+//  early  metres the apex comes before (+) or after (-) the bend itself
 export const DRIVING_LINES=Object.freeze([
- {name:'Easy sweep',offset:-.32,wave:.13,phase:0,cruise:.96,corner:.96,throttle:.65,exit:3},
- {name:'Early roll-on',offset:.20,wave:.21,phase:1,cruise:1.02,corner:1.02,throttle:.80,exit:-2},
- {name:'Wide and patient',offset:-.36,wave:.10,phase:2,cruise:.98,corner:.98,throttle:.69,exit:5},
- {name:'Tidy line',offset:.04,wave:.15,phase:3,cruise:1,corner:1,throttle:.74,exit:0},
- {name:'Inside sweep',offset:.44,wave:.12,phase:4,cruise:.97,corner:.97,throttle:.72,exit:2},
- {name:'Brisk exit',offset:-.12,wave:.27,phase:5,cruise:1.04,corner:1.03,throttle:.86,exit:-1}
+ {name:'Easy sweep',lean:-.35,sweeps:[[3,.55,0]],apex:0,early:0,cruise:.96,corner:.96,throttle:.65,exit:3},
+ {name:'Early roll-on',lean:.25,sweeps:[[5,.6,1],[2,.35,2.4]],apex:14,early:9,cruise:1.02,corner:1.02,throttle:.80,exit:-2},
+ {name:'Wide and patient',lean:-.7,sweeps:[[2,.45,2]],apex:-16,early:-3,cruise:.98,corner:.98,throttle:.69,exit:5},
+ {name:'Tidy line',lean:0,sweeps:[[4,.3,3]],apex:6,early:0,cruise:1,corner:1,throttle:.74,exit:0},
+ {name:'Inside sweep',lean:.8,sweeps:[[3,.45,4],[7,.2,1]],apex:22,early:3,cruise:.97,corner:.97,throttle:.72,exit:2},
+ {name:'Brisk exit',lean:-.15,sweeps:[[6,.55,5]],apex:18,early:-9,cruise:1.04,corner:1.03,throttle:.86,exit:-1},
+ {name:'Lazy weave',lean:.1,sweeps:[[9,.85,.5],[4,.35,3.3]],apex:0,early:0,cruise:.97,corner:.97,throttle:.70,exit:2},
+ {name:'Late apex',lean:-.3,sweeps:[[2,.5,5.5]],apex:28,early:-13,cruise:1.01,corner:1.02,throttle:.82,exit:-1},
+ {name:'Left lean',lean:1.5,sweeps:[[3,.5,2.2]],apex:9,early:4,cruise:.99,corner:.99,throttle:.75,exit:1},
+ {name:'Right lean',lean:-1.5,sweeps:[[5,.45,4.4]],apex:-9,early:2,cruise:1,corner:1,throttle:.77,exit:0}
 ]);
-const N=Math.ceil(LENGTH/.5),DS=LENGTH/N,wrap=s=>(s%LENGTH+LENGTH)%LENGTH;
-const smooth=t=>{t=clamp(t,0,1);return t*t*t*(10+t*(-15+6*t));};
-// Gaussian convolution removes tangent discontinuities at the old Bezier joins.
-// The original road, cul-de-sac loop, gate and divot avoidance remain the reference.
-function smoothPoint(s){let x=0,z=0,total=0;for(let d=-12;d<=12;d+=.5){const w=Math.exp(-.5*(d/3.5)**2),p=carPath(wrap(s+d));x+=p.x*w;z+=p.z*w;total+=w;}return{x:x/total,z:z/total};}
-const reference=Array.from({length:N},(_,i)=>smoothPoint(i*DS));
-const displacement=reference.map(p=>{const dx=p.x-bulb.x,dz=p.z-bulb.z,r=Math.hypot(dx,dz),extra=r<13&&r>1?2.4*(1-smooth((r-5)/8)):0;return{x:dx/Math.max(1,r)*extra,z:dz/Math.max(1,r)*extra};});
-// Smooth the avoidance displacement along travelled distance, so entering the
-// island clearance line never adds a sudden steering flick.
-const base=reference.map((p,i)=>{let x=0,z=0,total=0;for(let j=-36;j<=36;j++){const w=Math.exp(-.5*(j*DS/6)**2),d=displacement[(i+j+N)%N];x+=d.x*w;z+=d.z*w;total+=w;}return{x:p.x+x/total,z:p.z+z/total};});
+const LINES=DRIVING_LINES.length;
 
-const point=(a,i)=>a[(i%N+N)%N];
-const paths=DRIVING_LINES.map(profile=>base.map((p,i)=>{
- const before=point(base,i-1),after=point(base,i+1),h=Math.atan2(after.z-before.z,after.x-before.x),s=i*DS;
+// Offsets live on one-metre stations, inside the measured room (sedan footprint
+// on pavement, island and Canopy descent cleared), then are smoothed until no
+// bend in them is tighter than the road itself asks for.
+const M=ROOM.stations,MS=LENGTH/M;
+function gauss(values,sigma){const r=Math.ceil(3*sigma/MS),w=Array.from({length:2*r+1},(_,k)=>Math.exp(-.5*((k-r)*MS/sigma)**2)),total=w.reduce((a,b)=>a+b,0);
+ return values.map((_,i)=>{let v=0;for(let k=-r;k<=r;k++)v+=values[(i+k+M)%M]*w[k+r];return v/total;});}
+const bend=gauss(Array.from({length:M},(_,j)=>curve(base,j*MS).curvature),10);
+// The cul-de-sac keeps its authored maneuver (one braking event, steady circle).
+const calm=s=>1-.65*smooth((s-215)/20)*(1-smooth((s-430)/20));
+const seam=s=>smooth(Math.min(s,LENGTH-s)/28);
+function offsets(profile){
+ const shift=Math.round(profile.early/MS);
+ let o=Array.from({length:M},(_,j)=>{const s=j*MS;let v=profile.lean+profile.apex*bend[(j+shift+M)%M];for(const [cycles,size,phase] of profile.sweeps)v+=size*Math.sin(s/LENGTH*Math.PI*2*cycles+phase);return v*calm(s);});
+ const hi=ROOM.left.map(c=>Math.max(0,c/100-.08)),lo=ROOM.right.map(c=>Math.min(0,.08-c/100));
+ for(let pass=0;pass<12;pass++)o=gauss(o.map((v,j)=>clamp(v,lo[j],hi[j])),3);
  // All lines meet with zero lateral velocity and acceleration at the lap seam.
- const seam=smooth(Math.min(s,LENGTH-s)/28),offset=seam*(profile.offset+profile.wave*Math.sin(s/LENGTH*Math.PI*6+profile.phase));
- return{x:p.x-Math.sin(h)*offset,z:p.z+Math.cos(h)*offset};
-}));
-function curve(points,s){
- const f=wrap(s)/DS,i=Math.floor(f),t=f-i,p0=point(points,i-1),p1=point(points,i),p2=point(points,i+1),p3=point(points,i+2),out={};
- // Uniform cubic B-spline: continuous position, tangent AND curvature at every cell.
- for(const axis of ['x','z']){const a=(p0[axis]+4*p1[axis]+p2[axis])/6,b=(-p0[axis]+p2[axis])/2,c=(p0[axis]-2*p1[axis]+p2[axis])/2,d=(-p0[axis]+3*p1[axis]-3*p2[axis]+p3[axis])/6;out[axis]=a+t*(b+t*(c+t*d));out['d'+axis]=(b+t*(2*c+3*t*d))/DS;out['dd'+axis]=(2*c+6*t*d)/(DS*DS);}
-
- out.metric=Math.hypot(out.dx,out.dz);out.heading=Math.atan2(out.dz,out.dx);out.curvature=(out.dx*out.ddz-out.dz*out.ddx)/out.metric**3;return out;
+ return o.map((v,j)=>v*seam(j*MS));
 }
+function at(o,s){const f=wrap(s)/MS,j=Math.floor(f),t=f-j,p0=o[(j-1+M)%M],p1=o[j%M],p2=o[(j+1)%M],p3=o[(j+2)%M];
+ return p1+.5*t*(p2-p0+t*(2*p0-5*p1+4*p2-p3+t*(3*(p1-p2)+p3-p0)));}
+const paths=DRIVING_LINES.map(profile=>{const o=offsets(profile);return base.map((p,i)=>{const h=baseHeading(i),d=at(o,i*DS);return{x:p.x-Math.sin(h)*d,z:p.z+Math.cos(h)*d};});});
 export function lineSample(s,index=0){
  if(s>=0)return curve(paths[index],s);
  // Blend the one-time entrance into the shared lap seam, with continuous derivatives.
@@ -42,26 +53,31 @@ export function lineSample(s,index=0){
  const p=position(s),a=position(s-.05),b=position(s+.05),dx=(b.x-a.x)/.1,dz=(b.z-a.z)/.1,ddx=(b.x-2*p.x+a.x)/.0025,ddz=(b.z-2*p.z+a.z)/.0025,metric=Math.hypot(dx,dz);
  return{...p,heading:Math.atan2(dz,dx),metric,curvature:(dx*ddz-dz*ddx)/metric**3};
 }
-function shuffled(seed,cycle){let state=((seed|0)^Math.imul(cycle+1,0x9e3779b9))>>>0;const a=[0,1,2,3,4,5];for(let i=5;i>0;i--){state=(Math.imul(state,1664525)+1013904223)>>>0;const j=state%(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
-export function lineForLap(seed,lap){lap=Math.max(0,lap);const cycle=Math.floor(lap/6),a=shuffled(seed,cycle);if(cycle){const previous=shuffled(seed,cycle-1);if(a[0]===previous[5])[a[0],a[1]]=[a[1],a[0]];}return a[lap%6];}
-// Build 182: when Dog rides, Sally drives, and after the first full lap Sally
-// pushes harder every lap: faster cruise, quicker corners, harder acceleration,
-// later and harder braking. Five laps to the top. Pedals stay as smooth as
-// before (1.05 m/s per second). Dog's driving is unchanged.
-export const SALLY_PUSH=Object.freeze({laps:5,cruise:.06,corner:.10,throttle:.10,brake:.12,cruiseCap:12.5});
-export function sallyPush(sally,s){return sally?clamp(Math.floor(s/LENGTH),0,SALLY_PUSH.laps):0;}
+function shuffled(seed,cycle){let state=((seed|0)^Math.imul(cycle+1,0x9e3779b9))>>>0;const a=Array.from({length:LINES},(_,i)=>i);for(let i=LINES-1;i>0;i--){state=(Math.imul(state,1664525)+1013904223)>>>0;const j=state%(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
+// Every line once per cycle of laps, never the same line twice in a row.
+export function lineForLap(seed,lap){lap=Math.max(0,lap);const cycle=Math.floor(lap/LINES),a=shuffled(seed,cycle);if(cycle){const previous=shuffled(seed,cycle-1);if(a[0]===previous[LINES-1])[a[0],a[1]]=[a[1],a[0]];}return a[lap%LINES];}
+// When Dog rides, Sally drives. Leaving the cul-de-sac on the first lap Sally
+// starts pushing, and keeps pushing harder for three laps: the straights climb
+// to 12.5 m/s, corners are taken faster, acceleration and braking get harder.
+// It then holds there. Pedals stay as smooth as before (1.05 m/s per second).
+// Dog's driving never pushes.
+export const SALLY_PUSH=Object.freeze({start:425,laps:3,top:12.5,corner:.5,throttle:.5,brake:.6,steps:12});
+export function sallyPush(sally,s){return sally?clamp((s-SALLY_PUSH.start)/(SALLY_PUSH.laps*LENGTH),0,1):0;}
+const geometries=new Map();
+const geometry=index=>{if(!geometries.has(index))geometries.set(index,Array.from({length:N},(_,i)=>curve(paths[index],i*DS)));return geometries.get(index);};
 export class Driver {
  constructor(seed,sally,speedFactor,turnFactor){this.seed=seed;this.sally=sally;this.speedFactor=speedFactor;this.turnFactor=turnFactor;this.plans=new Map();}
  index(s){return lineForLap(this.seed,Math.floor(s/LENGTH));}
- level(s){return sallyPush(this.sally,s);}
+ push(s){return sallyPush(this.sally,s);}
  sample(s){return lineSample(s,this.index(s));}
- plan(index,level=0){const key=index*16+level;if(this.plans.has(key))return this.plans.get(key);
-  const P=SALLY_PUSH,base=(this.sally?7.4:6.6)*this.speedFactor,cruise=level?Math.min(base*(1+P.cruise*level),Math.max(base,P.cruiseCap)):base;
-  const profile=DRIVING_LINES[index],corner=(this.sally?2.15:1.75)*this.turnFactor**2*profile.corner*(1+P.corner*level),throttle=profile.throttle*(1+P.throttle*level),braking=1.05*(1+P.brake*level);
-  const geometry=Array.from({length:N},(_,i)=>curve(paths[index],i*DS));
+ // A plan per line and push step (0 = unpushed, SALLY_PUSH.steps = full push).
+ plan(index,step=0){const key=index*64+step;if(this.plans.has(key))return this.plans.get(key);
+  const P=SALLY_PUSH,push=step/P.steps,base=(this.sally?7.4:6.6)*this.speedFactor;
+  const profile=DRIVING_LINES[index],corner=(this.sally?2.15:1.75)*this.turnFactor**2*profile.corner*(1+P.corner*push),throttle=profile.throttle*(1+P.throttle*push),braking=1.05*(1+P.brake*push);
+  const g=geometry(index);
   // The cul-de-sac carries momentum: 15% higher tight-bend speed than Build146.
   // Keep curvature limits, continuous pedals and one progressive exit.
-  const speeds=geometry.map((p,i)=>{const s=i*DS,seam=smooth(Math.min(s,LENGTH-s)/45);return Math.min(cruise*(1+(profile.cruise-1)*seam),Math.sqrt(corner*(1+1.9095*smooth((s-225)/30)*(1-smooth((s-410)/35)))/Math.max(.0001,Math.abs(p.curvature))));});
+  const speeds=g.map((p,i)=>{const s=i*DS,line=base*(1+(profile.cruise-1)*seam(s)),cruise=line+(Math.max(line,P.top)-line)*push;return Math.min(cruise,Math.sqrt(corner*(1+1.9095*smooth((s-225)/30)*(1-smooth((s-410)/35)))/Math.max(.0001,Math.abs(p.curvature))));});
   // Treat the entry, circle and diagonal exit as one maneuver. No throttle burst
   // between its bends and therefore no second brake tap in the circle or at exit.
   const first=Math.floor(275/DS),last=Math.ceil((395+profile.exit)/DS);let maneuver=Infinity;
@@ -72,15 +88,17 @@ export class Driver {
   // Distance-based braking and acceleration envelopes; anticipate the corner.
   // Two passes cover the periodic boundary, independent of render frame rate.
   for(let pass=0;pass<2;pass++){
-   for(let j=N-1;j>=0;j--){const next=(j+1)%N,d=DS*(geometry[j].metric+geometry[next].metric)/2;speeds[j]=Math.min(speeds[j],Math.sqrt(speeds[next]**2+2*braking*d));}
-   for(let j=0;j<N;j++){const prev=(j+N-1)%N,d=DS*(geometry[j].metric+geometry[prev].metric)/2;speeds[j]=Math.min(speeds[j],Math.sqrt(speeds[prev]**2+2*throttle*.85*d));}
+   for(let j=N-1;j>=0;j--){const next=(j+1)%N,d=DS*(g[j].metric+g[next].metric)/2;speeds[j]=Math.min(speeds[j],Math.sqrt(speeds[next]**2+2*braking*d));}
+   for(let j=0;j<N;j++){const prev=(j+N-1)%N,d=DS*(g[j].metric+g[prev].metric)/2;speeds[j]=Math.min(speeds[j],Math.sqrt(speeds[prev]**2+2*throttle*.85*d));}
   }
   this.plans.set(key,speeds);return speeds;
  }
- target(s){const v=this.plan(this.index(s),this.level(s)),f=wrap(s)/DS,i=Math.floor(f);return v[i]+(v[(i+1)%N]-v[i])*(f-i);}
+ // Blend the two neighbouring push steps, so the pace climbs continuously.
+ target(s){const f=this.push(s)*SALLY_PUSH.steps,k=Math.min(Math.floor(f),SALLY_PUSH.steps),w=f-k,index=this.index(s),a=this.plan(index,k),b=w>0?this.plan(index,k+1):a,q=wrap(s)/DS,i=Math.floor(q),t=q-i,j=(i+1)%N;
+  const va=a[i]+(a[j]-a[i])*t,vb=b[i]+(b[j]-b[i])*t;return va+(vb-va)*w;}
  advance(c,dt){const index=this.index(c.s),profile=DRIVING_LINES[index],p=this.sample(c.s);
   // Preview by reaction distance, then ease both pedal pressure and steering.
-  const level=this.level(c.s),push=SALLY_PUSH,target=this.target(c.s+Math.max(1,c.speed*.65)),desired=clamp((target-c.speed)*1.4,-1.5*(1+push.brake*level),profile.throttle*(1+push.throttle*level));
+  const push=this.push(c.s),P=SALLY_PUSH,target=this.target(c.s+Math.max(1,c.speed*.65)),desired=clamp((target-c.speed)*1.4,-1.5*(1+P.brake*push),profile.throttle*(1+P.throttle*push));
   c.accel+=clamp(desired-c.accel,-1.05*dt,1.05*dt);c.speed=Math.max(0,c.speed+c.accel*dt);
   c.brake=c.brake?c.accel<-.08:c.accel<-.24;
   c.s+=c.speed*dt/Math.max(.5,p.metric);c.distance=(c.distance??0)+c.speed*dt;
