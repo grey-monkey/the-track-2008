@@ -1,6 +1,6 @@
 # The Track: 2008 - Build 186
 
-[Play](https://grey-monkey.github.io/the-track-2008/) | [Previous build](build185/playtest185.html?v=185)
+[Play at thetrack2008.com](https://thetrack2008.com/) | [Play here](https://grey-monkey.github.io/the-track-2008/) | [Previous build](build185/playtest185.html?v=185)
 
 How to ride now names the right button after a wipeout (Continue run).
 Everything else plays exactly as in Build 185, where something hidden got

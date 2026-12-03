@@ -1,6 +1,8 @@
 # The Track: 2008
 ## Creative and game design brief, current to Build 186
 
+**Play it at [thetrack2008.com](https://thetrack2008.com/).** Every build, past and present, is also at grey-monkey.github.io/the-track-2008/.
+
 **Read this first.** This brief was written on October 15, 2026 from the owner's direction for anyone continuing or redeveloping the game. It was brought up to date on December 2, 2026 for Build 186, the current build. The playable build and the source in this folder (game/) are a reference for the experience. You don't have to keep their code. Approved direction, current behaviour and open questions are kept apart below. GAME-NOTES.md is the short version.
 
 **Section 13 gives away the game's secrets.** The in-game How to ride page leaves them out on purpose, and so does the site README.
@@ -140,7 +142,7 @@ Since Build 141 the movement draws on that reference directly. Builds 142–144 
 
 Falls need separate causes: a sideways loss of grip, a forward tumble when the board stops, and a harder uncontrolled collision. Momentum continues through slide, roll or tumble, then dies away. The owner wants believable amateur wipeouts, not only skilled, controlled falls. A fall should finish in a plausible collapsed position with natural joints and body contact, not a symmetrical starfish or awkwardly cocked limbs.
 
-**Status: still open.** The owner rejected Build 133's relaxed resting poses as unnatural and promised screenshots and example videos to work from. The build notes through Build 185 record neither those references nor an owner sign-off on the current falls. Until they arrive, don't guess at new limb arrangements. When they do, recreate the timing, contact and final rest from them. Review in slow motion and at gameplay speed before replacing the live falls. The rest of the riding animation was received more positively and should not be thrown away casually.
+**Status: accepted as they are (December 2, 2026).** The owner rejected Build 133's relaxed resting poses as unnatural and promised reference screenshots and videos, which never became necessary. After playing Build 186 through, the owner accepted the game, falls included: "It's got its wonkiness and stuff, but I think that's okay for what it is." Treat the current falls as approved. If they are ever reworked, use real references for the timing, contact and final rest, and review in slow motion and at gameplay speed before replacing them. Don't guess at new limb arrangements.
 
 ## 9. Art, atmosphere and sound
 
@@ -164,7 +166,7 @@ The Mercedes and the music are personal anchors. Keep the dark W124, its North C
 
 1. **Keep what is approved.** The crew, the car, the place, the evening, music inside the car, the board and rider differences, the minimal interface and the secrets.
 2. **Phone first.** Builds 182–183 removed the loading lock-up and mid-ride shader stalls, and added adaptive resolution on phones (section 14). Test performance on a real phone: development checks only simulate phone-sized screens and slowed processors. Check cold start, first ride, the houses coming into view, the cul-de-sac, falls, Continue run, and The Canopy.
-3. **Wipeouts** are the main unfinished area (section 8).
+3. **Its wonkiness is accepted.** The owner played Build 186 through and is happy with it "for what it is", falls included (section 8). Polish is welcome only where it clearly serves the brief.
 4. **Don't change the ride by accident.** A replay test compares two scripted 120 s rides against a recorded baseline move for move. If it fails, the ride changed. Update the baseline only when that change is intended.
 5. Keep source and authoring backups before baking or simplifying. Don't let unseen model detail eat the phone's frame budget.
 
@@ -182,7 +184,6 @@ The Mercedes and the music are personal anchors. Keep the dark W124, its North C
 
 ## 12. Open decisions — do not silently invent answers
 
-- **Wipeouts:** waiting on the owner's fall references (section 8).
 - **Driving lines:** Build 182's ten lines replaced the Build 133 cul-de-sac revision. The notes record no formal sign-off on either.
 - **Sprad** is a passenger. Making Sprad playable has not been asked for.
 - **Scope:** scoring, per-rider totals, best scores and the Secret Mixtape unlock exist. Missions, progression beyond those, dialogue, friend biographies and monetization do not. Discuss with the owner before adding any of them. Don't treat a missing feature as a request to add it.
@@ -263,12 +264,18 @@ npm test        # 47 test files, 120 checks
    The tool works on the git index. It moves every content-named asset (`p46-<hash>.*`) into shared/ once and repoints the pages. It leaves the eight textures named inside the 3D models beside the page, because the game looks for them there. The files it moved are left behind in buildNNN/ as untracked copies; check that each has an identical copy in shared/, then delete them.
 3. Point index.html at the new page and update README.md. Add RELEASE-NNN.txt with the details. By the owner's preference, the README stays vague about the secrets and the release notes carry the specifics.
 4. Load the new page and the home page and check nothing is missing. Commit, then push to main when the owner says so.
+5. Publish the same build to **thetrack2008.com**. That domain is served by GitHub Pages from a separate repository, grey-monkey/the-track-2008-game, which holds only the current build at its root (no build folders, no shared/). In a checkout of it:
+   ```
+   node <path to game>/tools/publish-domain.cjs <path to game>/build . --dry
+   node <path to game>/tools/publish-domain.cjs <path to game>/build .
+   ```
+   The tool makes the build's playtestNNN.html the site's index.html, with the poster ("the track poster.jpg") as the link preview and tab icon. It copies the build's files beside it with game/credits/, and deletes game files the new build no longer uses. It leaves CNAME, .nojekyll and the poster files alone. Load https://thetrack2008.com/ after the push to check it. Saved settings, best scores and the Secret Mixtape unlock are kept per address, so they are separate on thetrack2008.com and on github.io.
 
 **Keep out of the repository:**
 - the yearbook scans (authoring/players182/), which show full names;
 - the original Freesound downloads (authoring/audio182-sources/; the CC0 clips actually used are credited in credits/audio182).
 
-Both are ignored by git and exist only on the machine that made them, so back them up separately. thetrack2008.com is a separate site with its own repository (the-track-2008-game). Nothing here deploys to it.
+Both are ignored by git and exist only on the machine that made them, so back them up separately. thetrack2008.com is published from its own repository, as in step 5.
 
 **Asset rights.** Provenance is in credits/ and in Settings › Credits:
 - The Mercedes is adapted under CC BY-NC-SA 3.0, and the active skater under CC BY-NC 4.0, so this is not a cleared commercial bundle.

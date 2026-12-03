@@ -1,6 +1,6 @@
 # Game intention and current direction (Build 186)
 
-The short version of START-HERE-GAME-DESIGN.md, which has the details, the secrets (section 13) and how to build and publish (section 14). Updated December 2, 2026.
+Play it at https://thetrack2008.com/. This is the short version of START-HERE-GAME-DESIGN.md, which has the details, the secrets (section 13) and how to build and publish (section 14). Updated December 2, 2026.
 
 ## The feeling
 
@@ -90,7 +90,7 @@ Recordings make the physical scene: engine, exhaust, tires, wheels (a CC0 board-
 
 Carve, braking, grip recovery, powerslide, rope yank, takeoff, landing, grinds and hands are developed. Clips decoded from the owner's copy of THPS4 were retargeted onto the Track's riders (Builds 142–150; provenance in authoring/). Feet stay planted on the deck.
 
-**Wipeouts remain unresolved.** The owner rejected Build 133's resting poses and promised reference screenshots and videos. No notes since record them or a sign-off. Don't guess at limb arrangements; author contact, momentum, tumble and final rest from the references when they come.
+**Falls are accepted as they are.** After playing Build 186 through, the owner said: "It's got its wonkiness and stuff, but I think that's okay for what it is." If falls are ever reworked, author them from real references rather than guessed limb arrangements.
 
 ## Performance and development boundaries
 
