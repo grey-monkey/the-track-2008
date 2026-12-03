@@ -1,0 +1,39 @@
+THE TRACK 2008 - BUILD 187
+Grinding is easy to start now; Secret Spliff lasts 60 seconds
+
+Built from the Build 179 source (game/), as Builds 182 to 186 were. The 120 s
+replay of two scripted rides still matches its recorded baseline move for
+move. Who can grind has not changed: Sally, on Element or Lords of Dogtown
+(everyone during Secret Spliff and in The Canopy).
+
+GRINDING
+- Ollie right next to a grind spot and the board catches by itself. Nothing
+  has to be held. Before, a phone needed a second finger on the screen within
+  about a third of a second of the jump.
+- The catch reaches about 0.8 m (it was 0.3 m on the curb and 0.42 m on the
+  ledge), and the board glides across onto the rail.
+- Come in straight for a 50-50, at an angle for a boardslide.
+- Balance tips more slowly: about five seconds to a fall with no steering.
+- Flick up (Space) jumps off. Drag down (S) steps off. Lifting the finger does
+  nothing. Holding G or B, or a second finger, still works and reaches further.
+- One thumb is enough: the finger that flicked steers the balance, and a flick
+  counts after steering or resting. Letting go of the rope is unchanged.
+- A flick that leans sideways is an ollie for riders who cannot flip.
+- A light brush along the lumber ledge slides instead of wiping out (not Boss).
+- The curb line is 26 m (it was 16.45 m). It runs on past the ramp's blocks;
+  riders used to come off its end into them.
+
+SECRET SPLIFF
+- 60 seconds (it was 35). The low-gravity hold is 25 s longer; the launch and
+  the 20 s ease back to normal are the same. Rings still add 3 s each.
+
+Measured: simulated jumps at 3 to 7.5 m/s, up to 20 degrees in, from 2 m before
+to 2.5 m along, in both directions, nothing held. Within 0.6 m the ledge caught
+240 of 240 and the curb 233 of 240. Every rider who kept their balance rode
+away. Before, with grind held from the jump, all distances up to 0.9 m: ledge
+226 of 480, curb 187 of 480 with 119 riding away.
+
+Validation: 128 automated checks pass, 8 of them new.
+
+Play: https://thetrack2008.com/
+Also: https://grey-monkey.github.io/the-track-2008/build187/playtest187.html?v=187

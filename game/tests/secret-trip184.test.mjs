@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Ride} from '../source/physics.js';
-import {riderGravity,flightTimeRemaining,SECRET_SPLIFF_SECONDS} from '../source/secret-spliff149.mjs';
+import {riderGravity,flightTimeRemaining,SECRET_SPLIFF_SECONDS,SECRET_LOW_UNTIL} from '../source/secret-spliff149.mjs';
 import {flyRoute,spliffLaunch,RING_ROUTES,collectSmokeRings,secretHit,spliffActive,SECRET_HITS,HIT_LIFT,RING_SECONDS,RING_POINTS,BACKFLIP_POINTS,TRIP_MAX_MULTIPLIER} from '../source/secret-trip184.mjs';
 
 // A flat, fully paved world with the spliff at the origin and no smoke rings.
@@ -122,9 +122,9 @@ test('flying through a ring adds three seconds of low gravity and 100 to the Tri
  assert.equal(collectSmokeRings(s),1);
  assert(Math.abs(s.secretSpliffUntil-(until+RING_SECONDS))<1e-9);assert.equal(s.combo.base,base+RING_POINTS);assert.equal(s.secretBonus,RING_SECONDS);
  assert.equal(collectSmokeRings(s),0,'each ring once');
- // The hold is longer: at 16s gravity is still 15% with one ring, rising without it.
- assert(Math.abs(riderGravity(s,s.secretSpliffAt+16)-9.81*.15)<1e-9);
- assert(riderGravity({time:16,secretSpliffAt:0,secretSpliffUntil:SECRET_SPLIFF_SECONDS},16)>9.81*.15);
+ // The hold is longer: at 41s gravity is still 15% with one ring, rising without it.
+ assert(Math.abs(riderGravity(s,s.secretSpliffAt+SECRET_LOW_UNTIL+1)-9.81*.15)<1e-9);
+ assert(riderGravity({time:SECRET_LOW_UNTIL+1,secretSpliffAt:0,secretSpliffUntil:SECRET_SPLIFF_SECONDS},SECRET_LOW_UNTIL+1)>9.81*.15);
  const off=ride('SALLY','STREET',[ring]);Object.assign(off.rider,{x:40});off.step();Object.assign(off.rider,{x:2.9,height:1,groundY:0});
  assert.equal(collectSmokeRings(off),0,'rings only exist during the effect');
 });

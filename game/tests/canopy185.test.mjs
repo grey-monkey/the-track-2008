@@ -4,6 +4,7 @@ import {CanopyRoute} from '../source/canopy179/route.mjs';
 import {CANOPY} from '../source/canopy179/layout.mjs';
 import {Ride,STEP} from '../source/physics.js';
 import {HazardWorld} from '../source/hazards.js';
+import {SECRET_SPLIFF_SECONDS} from '../source/secret-spliff149.mjs';
 import {canTrickNow,collectSmokeRings} from '../source/secret-trip184.mjs';
 import {stepCanopy,hotbox,layHotboxRings,arrivalLaunch,LAP_POINTS,MIXTAPE_POINTS,HOTBOX_RINGS,HOTBOX_CAP,TUNNEL_ROOF,WALL_RAIL_ID} from '../source/canopy185/session.mjs';
 import {roomImpulse,humLevel,LAMPS} from '../source/canopy185/room-sound.js';
@@ -11,7 +12,7 @@ import {roomImpulse,humLevel,LAMPS} from '../source/canopy185/room-sound.js';
 const track=()=>{const h=new HazardWorld({solids:[],drains:[],covers:[]});h.skateHeight=()=>0;h.rideable=h.asphalt=()=>true;return h;};
 function below(rider='DOG',board='LONGBOARD',speed=3){const h=track(),route=new CanopyRoute(h),sim=route.attach(h.attach(new Ride({rider,board})));sim.release();route.advance(1,sim);route.place(sim,'canopy',speed);return {route,sim};}
 // Lit: the Secret Spliff, `age` seconds in, still in its 15% hold.
-function light(sim,age=6,hits=0){Object.assign(sim,{secretEffect:'spliff',secretSpliffAt:sim.time-age,secretBonus:12,secretSpliffUntil:sim.time-age+47,secretHits:hits,secretRingsTaken:{},secretPuffs:[]});return sim;}
+function light(sim,age=6,hits=0){Object.assign(sim,{secretEffect:'spliff',secretSpliffAt:sim.time-age,secretBonus:12,secretSpliffUntil:sim.time-age+SECRET_SPLIFF_SECONDS+12,secretHits:hits,secretRingsTaken:{},secretPuffs:[]});return sim;}
 const place=(sim,a,rad,speed,turn=1,out=0)=>{const h=a+turn*Math.PI/2-turn*out;Object.assign(sim.rider,{x:600+Math.cos(a)*rad,z:600+Math.sin(a)*rad,heading:h,vx:Math.cos(h)*speed,vz:Math.sin(h)*speed});};
 const radius=r=>Math.hypot(r.x-CANOPY.x,r.z-CANOPY.z);
 const BOARDS=[['DOG','LONGBOARD'],['BLACK','HANDMEDOWN'],['BOSS','CRUISER'],['SALLY','STREET']];

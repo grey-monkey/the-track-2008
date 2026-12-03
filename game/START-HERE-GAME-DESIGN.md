@@ -1,5 +1,5 @@
 # The Track: 2008
-## Creative and game design brief, current to Build 186
+## Creative and game design brief, current to Build 187
 
 **Play it at [thetrack2008.com](https://thetrack2008.com/).** Every build, past and present, is also at grey-monkey.github.io/the-track-2008/.
 
@@ -33,7 +33,7 @@ There is no campaign plot, antagonist, competition story or character dialogue. 
 
 The crew is Dog, Sally, Black, Boss and Sprad. These are the friends' high-school nicknames. Keep their names, portraits, recognizable clothing and relative proportions. They are specific people, not interchangeable generic skateboard avatars. Use the included models and build as visual references; the text alone is not a likeness specification.
 
-| Character | Personal identity to keep | Current gameplay (Build 186) |
+| Character | Personal identity to keep | Current gameplay (Build 187) |
 |---|---|---|
 | Dog | Shortest rider, 5 ft 3 in. Dark charcoal T-shirt with the supplied blue C emblem, its white inner outline kept and the large white background removed. Emblem on the chest, below the collar. | Playable. No regular tricks. Riding straight above about 14 mph (6.3 m/s) on any board builds a speed wobble that ends in a fall; carving settles it. Can powerslide the Pintail. Drives when someone else rides. |
 | Sally | 5 ft 4 in; established hoodie, hair and face. | Playable. Best grip and control. On the Element or Lords of Dogtown deck: ollie, 50-50 and boardslide (the only rider who grinds). Can powerslide the Pintail. Drives when Dog rides, and pushes the pace harder each lap. The owner's direction: Sally "is supposed to be stupid fast" — reckless on purpose, not a bug. |
@@ -56,7 +56,7 @@ The track is a stretched, irregular road loop, not a perfect oval. Near the thre
 What has been added since the original brief:
 - **Walking path (Builds 148–149).** One continuous curve, 2.1 m wide. Its entrances flare to 4.3 m at the curb with a level first 4 m, and they meet the road at the gutter. The terrain is cut down under it, so the board, the rider and the rendered surface all use the same concrete.
 - **Construction corner (Build 142)** by the plywood ramp: low foundation forms, timber wall frames, stacked panels. All of it is solid.
-- **Grind spots.** The 16.45 m curb crown at that corner, and a homemade lumber ledge on the first long straight: framing offcuts on scrap supports with a metal angle on the street edge (Builds 154–156). The car's lines all clear it.
+- **Grind spots.** The 26 m curb crown at that corner, and a homemade lumber ledge on the first long straight: framing offcuts on scrap supports with a metal angle on the street edge (Builds 154–156). The car's lines all clear it.
 - **Five residential work areas** with tarp-covered lumber, housewrap and offcuts, plus sparse grass tufts (Build 157).
 - **The cul-de-sac's raised circular concrete island** (Build 178), with a 9 cm bevelled edge that the car drives around. It matters for section 13.
 - **Woodland and ground.** 64 upright Piedmont-style foreground trees in front of the woodland backdrop (Build 161). The ground layout follows the owner's October 18 drawing (Build 162): grass along the walking-path hill, dirt shoulders, red-orange clay beside the roads, and muted sage grass (Build 163).
@@ -86,8 +86,8 @@ Sound, HUD, stance and album choices are saved on the device.
 **Tow.** Steer across the lane and carve behind the car. The rope transmits pull and slack; it is not a rigid bar or a decoration. Short and long rope settings should change the distance, timing and room for carving. The car slows for turns and runs fastest on the straights. The top Speed setting is 30% faster than the original, and Sally's push scales with it (Build 183).
 
 **Controls** (the How to ride page is the in-game wording):
-- **Touch.** Drag sideways to carve. Hold still, then lift, to crouch and ollie. Flick up while towing to let go of the rope. Once free: tap to push, drag down to brake, flick up to ollie. Black flicks up and to the right for a kickflip. Sally grinds by ollieing onto a grind spot and holding a second finger while coming down. Dragging sideways while catching the ledge makes it a boardslide. Drag to keep the balance marker centred; lift to hop off. Tap the score to pause.
-- **Keyboard.** A/D steer; W push; S brake; Space crouch/ollie; X kickflip; hold G for a 50-50 or B for a boardslide; E lets go; Esc pauses.
+- **Touch.** Drag sideways to carve. Hold still, then lift, to crouch and ollie. Flick up while towing to let go of the rope. Once free: tap to push, drag down to brake, flick up to ollie. Black flicks up and to the right for a kickflip. Sally grinds by ollieing right next to a grind spot: the board catches by itself (Build 187). Coming in at an angle makes it a boardslide. Drag to keep the balance marker centred, with the same finger if it is still down; flick up to jump off, drag down to step off. In free ride a flick counts from any moment of a drag. Tap the score to pause.
+- **Keyboard.** A/D steer; W push; S brake; Space crouch/ollie; X kickflip; ollie next to a grind spot to grind (holding G or B reaches a little further, and B is a boardslide); on a rail, Space jumps off and S steps off; E lets go; Esc pauses.
 - **First-ride tips (Build 184).** A few seconds into the first tow, one line says "Swipe up to let go". After the first let-go, one line says "Tap to push". Neither appears again.
 
 **Free ride.** Letting go keeps momentum. The rider looks toward travel and the camera follows that direction, while the Mercedes keeps driving its own route. The walking path and the downhill grade are there to be found. A run ends below 0.5 mph for 0.5 seconds, by a crash, or by riding out through the gates.
@@ -125,7 +125,7 @@ Crouching and body movement show load. When slack is taken up, the rider should 
 | Divot / depression | The board follows the dip with feet planted and the body compressing and recovering. It may cause a small physical departure, never the old intentional ollie animation. |
 | Raised repair patches | A noticeable but light response going on and coming off, with matching sound. Curbs may be harsher, but the responses should feel like one family. |
 | Plywood ramp | Visible loading on the approach, planted feet, takeoff and landing. The support block sits underneath so the plywood overhangs the departure edge. Keep its makeshift construction logic. |
-| Curb crown and lumber ledge | Grind surfaces. Catching them requires being in the air and coming down while holding grind. The ledge is forgiving: a 42 cm reach and 50° approach. Letting go gives a small hop toward the road. |
+| Curb crown and lumber ledge | Grind surfaces. Since Build 187 an ollie within about 0.8 m catches by itself, with nothing held, and the board glides across onto the rail. Balance tips slowly: about five seconds to a fall with no steering. A light brush along the ledge slides instead of wiping out (not Boss). The settings are on each rail (scrap-grind152.js, spot142/rails.js); the rules are in spot142/grind.mjs. |
 | Manhole covers and seams | One clank per truck, a small disturbance and a body response; not every surface difference should stop the run. |
 | Drain grates | A wheel can catch, stopping the board and throwing the rider forward. Make the cause clear. |
 | Mercedes, center barrier, hydrants, cabinets, posts, construction scrap | Real collision obstacles with audible impact and a fall that fits the situation. Rendered placement and collision boundaries must agree. |
@@ -197,7 +197,7 @@ None of this appears in How to ride or the README. The release notes for each bu
 
 **Secret Spliff** (Builds 149–151, reworked in 184). A hand-rolled joint hovers at neck height at the midpoint of the walking path. It can be collected once per run, and never by Boss.
 - **Launch.** Collecting it launches the rider with a backflip (the THPS4-derived clip, slowed to 1.85 s).
-- **Float.** Gravity drops to 0%, climbs to 15% over 4.5 s, holds there until 15 s, and is back to normal by 35 s.
+- **Float.** Gravity drops to 0%, climbs to 15% over 4.5 s, holds there until 40 s, and is back to normal by 60 s (Build 187; it was 15 s and 35 s).
 - **Tricks.** While it lasts, every rider can do every trick on any board.
 - **Hits.** A tap in mid-air (W) takes one of three "hits" for another lift, with a puff of smoke.
 - **Smoke rings.** Two routes are laid for that rider's own launch: a slalom one way along the path and a big-air sweep over the field the other way. A ring that glows orange inside means "fly through, then tap". Each ring adds 3 s and 100 points.
@@ -226,9 +226,9 @@ None of this appears in How to ride or the README. The release notes for each bu
 
 ```
 npm install
-npm run build   # node build.cjs -> build/playtest186.html plus its scripts and assets
+npm run build   # node build.cjs -> build/playtest187.html plus its scripts and assets
 npm start       # node serve.cjs, then open http://127.0.0.1:4173/ (the newest playtest page)
-npm test        # 47 test files, 120 checks
+npm test        # 48 test files, 128 checks
 ```
 
 **Layout.** The entry point is source/portrait-selection-app.js. Most modules carry the number of the build that introduced them (secret-trip184.mjs, canopy185/ …), so the history is readable from the names. Useful places to start:
@@ -251,7 +251,7 @@ npm test        # 47 test files, 120 checks
 
 **Tests.** tests/replay183.test.mjs is the move-for-move ride check described in section 10. It has stayed matched since Build 183, because the changes since then are confined to the secrets.
 
-**New build.** The build number is written into build.cjs (`p186-…`, `playtest186.html`, `BUILD 186`) and package.json (`0.186.0`). Change all of them together.
+**New build.** The build number is written into build.cjs (`p187-…`, `playtest187.html`, `BUILD 187`) and package.json (`0.187.0`). Change all of them together.
 
 **Publishing.** The site is the repository one level up (grey-monkey/the-track-2008), served by GitHub Pages from its main branch. Every earlier build stays playable in its own folder, and index.html redirects to the newest one. The repository is large; a sparse checkout of the root files, game/, shared/ and the newest build folder is enough to publish.
 1. Copy the contents of game/build/, plus game/build-manifest.json and the game/credits/ folder, into a new buildNNN/ (with a sparse checkout, run `git sparse-checkout add buildNNN` first), then `git add buildNNN`.

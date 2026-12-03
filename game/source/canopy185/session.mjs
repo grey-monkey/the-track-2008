@@ -45,7 +45,7 @@ export function wallRail(){
  for(let i=0;i<=count;i++){const a=from+(to-from)*i/count,x=CANOPY.x+Math.cos(a)*R,z=CANOPY.z+Math.sin(a)*R,last=points.at(-1);if(last)length+=Math.hypot(x-last.x,z-last.z);points.push({x,y:CANOPY.wallHeight,z,s:length});}
  // A THPS-style snap: an ollie beside the wall catches the ledge even though it
  // is taller than the ollie, rising or falling, within reach below its cap.
- return {id:WALL_RAIL_ID,points,length,streetSide:1,reach:WALL_REACH,entryAssist:{radius:.9,angle:40},exitClearance:.3,exitUp:.8,endKick:.5,exitKick:.35};
+ return {id:WALL_RAIL_ID,points,length,streetSide:1,reach:WALL_REACH,glide:.16,entryAssist:{radius:.9,auto:.75,angle:40},exitClearance:.3,exitUp:.8,endKick:.5,exitKick:.35};
 }
 
 // The smoke's ceiling, shared by the rider (stepCanopy) and the ghost below.

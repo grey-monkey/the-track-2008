@@ -1,8 +1,8 @@
 // Build 184 float: the first 4.5 s climb from zero gravity exactly as before
-// (the pickup launch is unchanged), then gravity holds at 15% until 15 s and
-// eases back to normal by 35 s. Smoke rings add seconds to the hold
+// (the pickup launch is unchanged), then gravity holds at 15% until 40 s and
+// eases back to normal by 60 s (Build 187; it was 15 s and 35 s). Smoke rings add seconds to the hold
 // (sim.secretBonus), which pushes the whole comedown later.
-export const SECRET_SPLIFF_SECONDS=35,SECRET_LOW=.15,SECRET_LOW_FROM=4.5,SECRET_LOW_UNTIL=15;
+export const SECRET_SPLIFF_SECONDS=60,SECRET_LOW=.15,SECRET_LOW_FROM=4.5,SECRET_LOW_UNTIL=40;
 const curve=(bonus=0)=>[[0,0,1/30],[SECRET_LOW_FROM,SECRET_LOW,0],[SECRET_LOW_UNTIL+bonus,SECRET_LOW,(1-SECRET_LOW)/(SECRET_SPLIFF_SECONDS-SECRET_LOW_UNTIL)],[SECRET_SPLIFF_SECONDS+bonus,1,0]];
 // Gravity and its rate of change at a moment (right-continuous at each joint).
 function gravityPiece(sim,time){

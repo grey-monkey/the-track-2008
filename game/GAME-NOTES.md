@@ -1,4 +1,4 @@
-# Game intention and current direction (Build 186)
+# Game intention and current direction (Build 187)
 
 Play it at https://thetrack2008.com/. This is the short version of START-HERE-GAME-DESIGN.md, which has the details, the secrets (section 13) and how to build and publish (section 14). Updated December 2, 2026.
 
@@ -28,7 +28,7 @@ Endings:
 
 Who can do what (source/trick-rules.js is the authority):
 - Tricks only on the Element Street Deck or Lords of Dogtown cruiser.
-- Sally: ollie, 50-50, boardslide (the only grinder).
+- Sally: ollie, 50-50, boardslide (the only grinder). An ollie next to a grind spot catches by itself.
 - Black: ollie, kickflip.
 - Dog and Boss: no tricks.
 - Manuals and shove-its are off in normal riding.
@@ -101,7 +101,7 @@ The phone comes first.
 
 Keep those gains rather than adding detail broadly. Test on a real phone: cold start, first ride, the houses, the cul-de-sac, falls, Continue run and The Canopy. Desktop checks at phone size do not count as phone testing.
 
-`npm test` runs 120 checks, including a move-for-move replay of two scripted rides. If it fails, the ride changed; update its baseline only on purpose. Keep debug address switches out of normal play.
+`npm test` runs 128 checks, including a move-for-move replay of two scripted rides. If it fails, the ride changed; update its baseline only on purpose. Keep debug address switches out of normal play.
 
 ## Asset rights
 

@@ -58,6 +58,7 @@ export class HazardWorld{
   }
   const rolling={x:r.x,z:r.z,heading:r.heading,vx:r.vx,vz:r.vz,height:r.height};
   const boardHit=this.solids(sim,rolling,old,true,false,dt);
+  if(rolling.grazed)for(const key of ['x','z','vx','vz'])r[key]=rolling[key];
   if(boardHit){sim.crash(boardHit.o.kind);if(sim.phase==='crashed'){Object.assign(sim.board,{x:rolling.x,z:rolling.z,vx:rolling.vx,vz:rolling.vz,heading:rolling.heading});r.fallLift=Math.max(.01,r.height);r.fallUp=clamp(speed*.12,.1,1.3);r.throwForward=true;return;}for(const key of ['x','z','vx','vz','heading'])r[key]=rolling[key];}
   this.solids(sim,r,old,false,false,dt);
  }
@@ -75,6 +76,8 @@ export class HazardWorld{
   if(!first)return;const h=first,dx=body.x-old.x,dz=body.z-old.z,normalVelocity=body.vx*h.nx+body.vz*h.nz;
   body.x=old.x+dx*h.t+h.nx*(h.depth+.008);body.z=old.z+dz*h.t+h.nz*(h.depth+.008);
   if(normalVelocity>=0)return;
+  // Build 187: a light brush along the grind ledge slides along it (not Boss).
+  if(!crashed&&sim.options.rider!=='BOSS'&&-normalVelocity<(h.o.graze??0)){body.vx-=1.04*normalVelocity*h.nx;body.vz-=1.04*normalVelocity*h.nz;body.grazed=true;return;}
   const impact=-normalVelocity,restitution=isBoard?.28:.12;
   body.vx-=(1+restitution)*normalVelocity*h.nx;body.vz-=(1+restitution)*normalVelocity*h.nz;
   const tangent=body.vx*(-h.nz)+body.vz*h.nx;body.vx+=h.nz*tangent*.20;body.vz-=h.nx*tangent*.20;
