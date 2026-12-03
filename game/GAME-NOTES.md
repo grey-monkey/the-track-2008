@@ -1,4 +1,4 @@
-# Game intention and current direction (Build 185)
+# Game intention and current direction (Build 186)
 
 The short version of START-HERE-GAME-DESIGN.md, which has the details, the secrets (section 13) and how to build and publish (section 14). Updated December 2, 2026.
 

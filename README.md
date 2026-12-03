@@ -1,13 +1,13 @@
-# The Track: 2008 - Build 185
+# The Track: 2008 - Build 186
 
-[Play](https://grey-monkey.github.io/the-track-2008/) | [Previous build](build184/playtest184.html?v=184)
+[Play](https://grey-monkey.github.io/the-track-2008/) | [Previous build](build185/playtest185.html?v=185)
 
-Something hidden got finished: it has more to do now, a score of its own,
-and it sounds like where it is. Everything else rides exactly as it did in
-Build 184, which brought a closer camera on phones, two first-ride tips and a
-best score for each rider.
+How to ride now names the right button after a wipeout (Continue run).
+Everything else plays exactly as in Build 185, where something hidden got
+finished: it has more to do now, a score of its own, and it sounds like where
+it is.
 
-[Release notes](RELEASE-185.txt) | [Build 184 notes](RELEASE-184.txt)
+[Release notes](RELEASE-186.txt) | [Build 185 notes](RELEASE-185.txt) | [Build 184 notes](RELEASE-184.txt)
 
 Editable source: game/ (npm install, npm run build, npm start). Picking it
 up? Start with game/START-HERE-GAME-DESIGN.md (it contains spoilers).

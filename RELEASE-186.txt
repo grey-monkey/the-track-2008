@@ -1,0 +1,41 @@
+THE TRACK 2008 - BUILD 186
+How to ride names the right button after a wipeout; the local preview opens
+the current build again; handover docs brought up to date
+
+Built from the Build 179 source (game/), as Builds 182 to 185 were. No change
+to controls, rider physics, boards, scoring, sounds or scenery. The 120 s
+replay of two scripted rides still matches its recorded baseline move for
+move.
+
+HOW TO RIDE
+- It said "After a wipeout or riding out through the gates, choose Another
+  run or Back to the car." Since Build 182 the wipeout box has offered
+  Continue run, not Another run. It now reads: "After a wipeout, choose
+  Continue run or Back to the car. After riding out through the gates, choose
+  Another run or Back to the car."
+
+LOCAL PREVIEW
+- npm start (game/serve.cjs) opened playtest182.html at its home address,
+  which the build has not produced since Build 183, so the address showed
+  nothing. It now opens whichever playtest page the last build made.
+
+HANDOVER DOCS
+- game/START-HERE-GAME-DESIGN.md and game/GAME-NOTES.md stopped at Build 141.
+  They now describe the current game: rider and board rules, world, driving
+  lines, albums, interface, scoring and performance; open questions; the
+  secrets (in a section marked as spoilers); and how to build, test and
+  publish a new build. The README points new developers at them.
+- game/tools/share-site-assets.cjs is the tool that moves each build's assets
+  into shared/ on the site (used for Builds 183 to 186). It is now in the
+  repository so the publishing steps can be followed.
+
+SITE
+- build186/ uses the shared assets like build185/ (no new shared files); the
+  eight textures named inside the 3D models sit beside the page as before.
+
+Validation: 120 automated checks pass. The built page carries the new How to
+ride sentence; npm start opens playtest186.html at its home address; every
+file the Build 186 page loads was checked to resolve.
+
+Play: https://grey-monkey.github.io/the-track-2008/build186/playtest186.html?v=186
+Local: cd game && npm install && npm run build && npm start

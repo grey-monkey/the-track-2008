@@ -1,7 +1,7 @@
 # The Track: 2008
-## Creative and game design brief, current to Build 185
+## Creative and game design brief, current to Build 186
 
-**Read this first.** This brief was written on October 15, 2026 from the owner's direction for anyone continuing or redeveloping the game. It was brought up to date on December 2, 2026 for Build 185, the current build. The playable build and the source in this folder (game/) are a reference for the experience. You don't have to keep their code. Approved direction, current behaviour and open questions are kept apart below. GAME-NOTES.md is the short version.
+**Read this first.** This brief was written on October 15, 2026 from the owner's direction for anyone continuing or redeveloping the game. It was brought up to date on December 2, 2026 for Build 186, the current build. The playable build and the source in this folder (game/) are a reference for the experience. You don't have to keep their code. Approved direction, current behaviour and open questions are kept apart below. GAME-NOTES.md is the short version.
 
 **Section 13 gives away the game's secrets.** The in-game How to ride page leaves them out on purpose, and so does the site README.
 
@@ -31,7 +31,7 @@ There is no campaign plot, antagonist, competition story or character dialogue. 
 
 The crew is Dog, Sally, Black, Boss and Sprad. These are the friends' high-school nicknames. Keep their names, portraits, recognizable clothing and relative proportions. They are specific people, not interchangeable generic skateboard avatars. Use the included models and build as visual references; the text alone is not a likeness specification.
 
-| Character | Personal identity to keep | Current gameplay (Build 185) |
+| Character | Personal identity to keep | Current gameplay (Build 186) |
 |---|---|---|
 | Dog | Shortest rider, 5 ft 3 in. Dark charcoal T-shirt with the supplied blue C emblem, its white inner outline kept and the large white background removed. Emblem on the chest, below the collar. | Playable. No regular tricks. Riding straight above about 14 mph (6.3 m/s) on any board builds a speed wobble that ends in a fall; carving settles it. Can powerslide the Pintail. Drives when someone else rides. |
 | Sally | 5 ft 4 in; established hoodie, hair and face. | Playable. Best grip and control. On the Element or Lords of Dogtown deck: ollie, 50-50 and boardslide (the only rider who grinds). Can powerslide the Pintail. Drives when Dog rides, and pushes the pace harder each lap. The owner's direction: Sally "is supposed to be stupid fast" — reckless on purpose, not a bug. |
@@ -186,7 +186,6 @@ The Mercedes and the music are personal anchors. Keep the dark W124, its North C
 - **Driving lines:** Build 182's ten lines replaced the Build 133 cul-de-sac revision. The notes record no formal sign-off on either.
 - **Sprad** is a passenger. Making Sprad playable has not been asked for.
 - **Scope:** scoring, per-rider totals, best scores and the Secret Mixtape unlock exist. Missions, progression beyond those, dialogue, friend biographies and monetization do not. Discuss with the owner before adding any of them. Don't treat a missing feature as a request to add it.
-- **A small text mismatch:** How to ride still says "Another run" after a wipeout, but since Build 182 the wipeout box says "Continue run". Fix it in the next build.
 - **Old files at the site root:** the original v0.3 prototype (app.js, game.js, service-worker.js, early bundles and study pages) is still at the root of the site. Only those old pages register the service worker. It fetches from the network first, so it can't serve a stale build. Removing them is tidying, not a fix.
 
 This brief keeps the established direction without claiming to be a complete biographical record. The source and playable build show the reference behaviour; the owner remains the authority on personal history and on whether the experience feels right.
@@ -226,8 +225,8 @@ None of this appears in How to ride or the README. The release notes for each bu
 
 ```
 npm install
-npm run build   # node build.cjs -> build/playtest185.html plus its scripts and assets
-npm start       # node serve.cjs, then open http://127.0.0.1:4173/
+npm run build   # node build.cjs -> build/playtest186.html plus its scripts and assets
+npm start       # node serve.cjs, then open http://127.0.0.1:4173/ (the newest playtest page)
 npm test        # 47 test files, 120 checks
 ```
 
@@ -251,10 +250,10 @@ npm test        # 47 test files, 120 checks
 
 **Tests.** tests/replay183.test.mjs is the move-for-move ride check described in section 10. It has stayed matched since Build 183, because the changes since then are confined to the secrets.
 
-**New build.** The build number is written into build.cjs (`p185-…`, `playtest185.html`, `BUILD 185`) and package.json (`0.185.0`). Change all of them together.
+**New build.** The build number is written into build.cjs (`p186-…`, `playtest186.html`, `BUILD 186`) and package.json (`0.186.0`). Change all of them together.
 
 **Publishing.** The site is the repository one level up (grey-monkey/the-track-2008), served by GitHub Pages from its main branch. Every earlier build stays playable in its own folder, and index.html redirects to the newest one. The repository is large; a sparse checkout of the root files, game/, shared/ and the newest build folder is enough to publish.
-1. Copy game/build/ to buildNNN/ (with a sparse checkout, run `git sparse-checkout add buildNNN` first), then `git add buildNNN`.
+1. Copy the contents of game/build/, plus game/build-manifest.json and the game/credits/ folder, into a new buildNNN/ (with a sparse checkout, run `git sparse-checkout add buildNNN` first), then `git add buildNNN`.
 2. Move its assets into shared/:
    ```
    node game/tools/share-site-assets.cjs . --dry   # must report missingCount 0
